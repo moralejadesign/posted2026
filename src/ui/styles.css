@@ -526,3 +526,92 @@ input[type='text']::placeholder {
 input[type='text']:focus {
   border-color: var(--accent);
 }
+
+.make {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.make .button {
+  justify-self: stretch;
+  padding: 0 18px;
+}
+
+.make .small {
+  grid-column: 1 / -1;
+}
+
+.progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-column: 1 / -1;
+  min-height: 60px;
+  padding: 0 22px;
+  border: 2px solid var(--accent);
+  background: linear-gradient(to right, var(--accent) var(--at), transparent var(--at));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.share {
+  display: grid;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.share .button {
+  justify-self: stretch;
+  min-height: 52px;
+  font-size: 1.04rem;
+}
+
+.address {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.address a {
+  overflow: hidden;
+  font-weight: 600;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.address .text {
+  flex: none;
+}
+
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 24px;
+}
+
+.places a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+.places .faint {
+  margin-left: auto;
+}
+
+.extras {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 24px;
+}
