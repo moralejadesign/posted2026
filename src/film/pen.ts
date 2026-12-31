@@ -1,3 +1,4 @@
+import { IN, go } from './time'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Surface = HTMLCanvasElement | OffscreenCanvas
@@ -121,4 +122,51 @@ export const within = (ctx: Ctx, shape: () => void, paint: () => void) => {
   ctx.clip()
   paint()
   ctx.restore()
+}
+
+export type Rising = Box & { lines: string[]; at: number; out?: number; gap?: number }
+
+export const rise = (ctx: Ctx, t: number, { lines, at, out, gap = 4, line = 1, ...box }: Rising) => {
+  const { size } = box
+  const height = line * size
+  lines.forEach((value, index) => {
+    const shift = go(t, at + index * gap, 30, 112, 0) - (out === undefined ? 0 : go(t, out + index * 2, 12, 0, 112, IN))
+    if (Math.abs(shift) >= 111.9) return
+    const top = box.y + index * height
+    const left = leftOf(value, box)
+    const width = widthOf(value, box)
+    within(
+      ctx,
+      () => ctx.rect(left - 0.2 * size, top - 0.04 * size, width + 0.4 * size, height + 0.2 * size),
+      () => glyphs(ctx, value, left, top + (shift * 1.12 * height) / 100 + baseline(size, line), box),
+    )
+  })
+}
+
+export type Rolling = Style & { x: number; y: number; color: string; at: number; length?: number; out?: number }
+
+export const odometer = (ctx: Ctx, t: number, value: string, { x, y, color, at, length = 54, out, size, weight = 600, track = tracking(size) }: Rolling) => {
+  const exit = out === undefined ? 0 : go(t, out, 12, 0, 1.15, IN)
+  if (exit >= 1.15) return
+  const style = { size, weight, track }
+  let left = x
+  graphemes(value).forEach((glyph, index) => {
+    const width = widthOf(glyph, style)
+    const digit = /^\d$/.test(glyph)
+    const turns = digit ? 9 + index * 2 : 1
+    const position = go(t, at + index * 2, length + index * 3) * turns
+    const cell = left
+    left += width
+    within(
+      ctx,
+      () => ctx.rect(cell - 0.3 * size, y + 0.09 * size, width + 0.6 * size, (digit ? 0.82 : 0.98) * size),
+      () => {
+        for (let turn = Math.max(1, Math.floor(position)); turn <= Math.min(turns, Math.ceil(position)); turn++) {
+          const shown = digit ? String((((Number(glyph) - (turns - turn)) % 10) + 10) % 10) : glyph
+          const top = y + (turn - position - exit) * 1.05 * size
+          glyphs(ctx, shown, cell + (width - widthOf(shown, style)) / 2, top + baseline(size), { ...style, color })
+        }
+      },
+    )
+  })
 }
