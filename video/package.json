@@ -1,0 +1,24 @@
+{
+  "name": "posted2026-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio",
+    "render": "./scripts/render.sh"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.5",
+    "@remotion/bundler": "4.0.553",
+    "@remotion/cli": "4.0.553",
+    "@remotion/fonts": "4.0.553",
+    "@remotion/media": "^4.0.553",
+    "@remotion/renderer": "4.0.553",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.553"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "typescript": "^5.9.0"
+  }
+}
