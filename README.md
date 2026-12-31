@@ -99,7 +99,7 @@ npm run build
 ## Your data
 
 - A story is stored only when you create a link: your name, photo and the numbers in the video. You can delete it from the same browser.
-- Pasting your LinkedIn profile link looks up your photo from your own browser through [unavatar.io](https://unavatar.io). Uploading a photo skips that.
+- To find your LinkedIn photo, your browser sends the username in your file to [unavatar.io](https://unavatar.io). You can change the photo any time.
 - If you contribute, never commit a LinkedIn export: it holds your audience, your posts and your numbers. `.gitignore` leaves out every `.xlsx`.
 
 ## Contributing

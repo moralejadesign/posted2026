@@ -136,7 +136,7 @@ export const en: Copy = {
     faq: {
       title: 'Questions',
       items: [
-        { ask: 'Do you upload my file?', answer: 'No. It’s read in your browser and the video is made on your device. Only if you create a link do we store your name, your photo and the numbers in the video. And if you get your photo with your LinkedIn link, we look it up with unavatar.io.' },
+        { ask: 'Do you upload my file?', answer: 'No. It’s read in your browser and the video is made on your device. Only if you create a link do we store your name, your photo and the numbers in the video. To find your LinkedIn photo, your browser sends the username in your file to unavatar.io.' },
         { ask: 'Can I do this on my phone?', answer: 'The sure way is to download the file on a computer. If it’s already on your phone, everything else works there too.' },
         { ask: 'What if I didn’t post much?', answer: 'It still works. The video is built from what’s there and skips what’s missing.' },
         { ask: 'Do you need my password?', answer: 'Never. You sign in to LinkedIn as usual, on their own site.' },

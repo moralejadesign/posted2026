@@ -13,9 +13,7 @@ type Asking = 'idle' | 'getting' | 'bad' | 'failed'
 const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onHandle }: Pick<Props, 'handle' | 'ui' | 'onFile' | 'onHandle'>) => {
   const [asking, setAsking] = useState<Asking>('idle')
   const job = useRef<AbortController | null>(null)
-  useEffect(() => () => job.current?.abort(), [])
-
-  const ask = async (text: string) => {
+  const ask = async (text: string, unasked = false) => {
     const handle = handleFrom(text)
     if (!handle) return setAsking(text.trim() ? 'bad' : 'idle')
     job.current?.abort()
@@ -29,9 +27,14 @@ const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onH
       onHandle(handle)
       onFile(photo)
     } catch {
-      if (!mine.signal.aborted) setAsking('failed')
+      if (!mine.signal.aborted) setAsking(unasked ? 'idle' : 'failed')
     }
   }
+
+  useEffect(() => {
+    if (known) void ask(known, true)
+    return () => job.current?.abort()
+  }, [known])
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()

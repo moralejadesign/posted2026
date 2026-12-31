@@ -136,7 +136,7 @@ export const pt: Copy = {
     faq: {
       title: 'Perguntas',
       items: [
-        { ask: 'Vocês enviam o meu arquivo?', answer: 'Não. Ele é lido no seu navegador e o vídeo é criado no seu aparelho. Só se você criar um link guardamos seu nome, sua foto e os números do vídeo. E se você trouxer sua foto com o link do LinkedIn, buscamos com unavatar.io.' },
+        { ask: 'Vocês enviam o meu arquivo?', answer: 'Não. Ele é lido no seu navegador e o vídeo é criado no seu aparelho. Só se você criar um link guardamos seu nome, sua foto e os números do vídeo. Para encontrar sua foto do LinkedIn, seu navegador envia ao unavatar.io o nome de usuário que vem no arquivo.' },
         { ask: 'Dá para fazer pelo celular?', answer: 'O mais seguro é baixar o arquivo em um computador. Se ele já está no celular, o resto funciona ali também.' },
         { ask: 'E se eu publiquei pouco?', answer: 'Também funciona. O vídeo é montado com o que existir e pula o que faltar.' },
         { ask: 'Precisam da minha senha?', answer: 'Nunca. Você entra no LinkedIn como sempre, na própria página deles.' },
