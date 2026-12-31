@@ -1,0 +1,17 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "x-content-type-options", "value": "nosniff" },
+        { "key": "referrer-policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "x-frame-options", "value": "DENY" }
+      ]
+    },
+    {
+      "source": "/(fonts|guide|sample)/(.*)",
+      "headers": [{ "key": "cache-control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    }
+  ],
+  "rewrites": [{ "source": "/:id([a-z0-9-]+-[a-z0-9]{10})", "destination": "/api/page?id=:id" }]
+}
