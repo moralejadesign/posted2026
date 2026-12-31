@@ -96,7 +96,7 @@ export const en: Copy = {
       photo: 'Add your photo',
       changePhoto: 'Change the photo',
       photoSmall: 'This photo is small. Upload the original for a sharper one.',
-      linkedin: { label: 'Or get it from LinkedIn', example: 'linkedin.com/in/your-name', get: 'Get it', getting: 'Looking…', note: 'We look it up with unavatar.io', bad: 'That isn’t a profile link. It should look like this: linkedin.com/in/your-name', failed: 'We couldn’t get that photo. Choose it yourself.' },
+      linkedin: { label: 'Or get it from LinkedIn', example: 'linkedin.com/in/your-name', get: 'Get it', getting: 'Looking…', finding: 'Getting your LinkedIn photo…', note: 'We look it up with unavatar.io', bad: 'That isn’t a profile link. It should look like this: linkedin.com/in/your-name', failed: 'We couldn’t get that photo. Choose it yourself.' },
       zoom: 'Zoom the photo',
       download: 'Download video',
       making: (percent) => `Making the video… ${percent}%`,

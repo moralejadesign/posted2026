@@ -8,10 +8,10 @@ type Props = { handle: string | null; photo: string | null; source: Source | nul
 
 const SMALL = 320
 
-type Asking = 'idle' | 'getting' | 'bad' | 'failed'
+type Asking = 'idle' | 'finding' | 'getting' | 'bad' | 'failed'
 
 const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onHandle }: Pick<Props, 'handle' | 'ui' | 'onFile' | 'onHandle'>) => {
-  const [asking, setAsking] = useState<Asking>('idle')
+  const [asking, setAsking] = useState<Asking>(known ? 'finding' : 'idle')
   const job = useRef<AbortController | null>(null)
   const ask = async (text: string, unasked = false) => {
     const handle = handleFrom(text)
@@ -19,7 +19,7 @@ const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onH
     job.current?.abort()
     const mine = new AbortController()
     job.current = mine
-    setAsking('getting')
+    setAsking(unasked ? 'finding' : 'getting')
     try {
       const photo = await linkedinPhoto(handle, mine.signal)
       if (mine.signal.aborted) return
@@ -39,6 +39,17 @@ const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onH
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     void ask(String(new FormData(event.currentTarget).get('profile') ?? ''))
+  }
+
+  const service = <a href="https://unavatar.io" target="_blank" rel="noopener noreferrer">{linkedin.note}</a>
+
+  if (asking === 'finding') {
+    return (
+      <div className="finding">
+        <p role="status">{linkedin.finding}</p>
+        <p className="small">{service}</p>
+      </div>
+    )
   }
 
   return (
@@ -62,7 +73,7 @@ const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onH
       </label>
       <button type="submit" className="text" disabled={asking === 'getting'}>{asking === 'getting' ? linkedin.getting : linkedin.get}</button>
       <p className="small" role="status">
-        {asking === 'bad' || asking === 'failed' ? linkedin[asking] : <a href="https://unavatar.io" target="_blank" rel="noopener noreferrer">{linkedin.note}</a>}
+        {asking === 'bad' || asking === 'failed' ? linkedin[asking] : service}
       </p>
     </form>
   )

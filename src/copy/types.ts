@@ -73,7 +73,7 @@ export type Copy = {
       photo: string
       changePhoto: string
       photoSmall: string
-      linkedin: { label: string; example: string; get: string; getting: string; note: string; bad: string; failed: string }
+      linkedin: { label: string; example: string; get: string; getting: string; finding: string; note: string; bad: string; failed: string }
       zoom: string
       download: string
       making: (percent: number) => string

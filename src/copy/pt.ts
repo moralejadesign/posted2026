@@ -96,7 +96,7 @@ export const pt: Copy = {
       photo: 'Coloque sua foto',
       changePhoto: 'Trocar a foto',
       photoSmall: 'Esta foto é pequena. Se você enviar a original, ela fica mais nítida.',
-      linkedin: { label: 'Ou traga a do LinkedIn', example: 'linkedin.com/in/seu-nome', get: 'Trazer', getting: 'Buscando…', note: 'Buscamos com unavatar.io', bad: 'Esse não é o link de um perfil. Deve ser assim: linkedin.com/in/seu-nome', failed: 'Não conseguimos trazer essa foto. Escolha você.' },
+      linkedin: { label: 'Ou traga a do LinkedIn', example: 'linkedin.com/in/seu-nome', get: 'Trazer', getting: 'Buscando…', finding: 'Trazendo sua foto do LinkedIn…', note: 'Buscamos com unavatar.io', bad: 'Esse não é o link de um perfil. Deve ser assim: linkedin.com/in/seu-nome', failed: 'Não conseguimos trazer essa foto. Escolha você.' },
       zoom: 'Aproximar a foto',
       download: 'Baixar vídeo',
       making: (percent) => `Criando o vídeo… ${percent}%`,

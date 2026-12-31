@@ -597,6 +597,12 @@ details p {
   grid-column: 1 / -1;
 }
 
+.finding {
+  display: grid;
+  gap: 4px;
+}
+
+.finding .small a,
 .linkedin .small a {
   text-decoration-color: var(--line);
   text-underline-offset: 4px;
