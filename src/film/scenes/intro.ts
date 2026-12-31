@@ -1,6 +1,6 @@
 import type { Reel } from '../reel'
 import { BONE, C, INK, baseline, fit, frame, glyphs, graphemes, ground, handles, widthOf, within, type Ctx } from '../pen'
-import { IN, POP, b, go } from '../time'
+import { BEAT, CUT, IN, POP, b, go, ticks } from '../time'
 
 const LABEL = { size: 78, weight: 500, track: -0.045 }
 const ROOM = 310
@@ -70,4 +70,37 @@ export const lockup = (ctx: Ctx, t: number, reel: Reel) => {
   arrowBox(ctx, C + SIDE, right, turn - 270, jog(18, -12))
   typedBox(ctx, t, { text: reel.year, at: b(1.1), step: 4, out }, C - SIDE - left, 'left', jog(16, -14))
   typedBox(ctx, t, { text: reel.first, at: b(0.25), step: 3, out }, C + SIDE + right, 'right', jog(-12, 16))
+}
+
+const DIGITS = [
+  { x: 268, y: 262, turn: -9 },
+  { x: 790, y: 300, turn: 7 },
+  { x: 300, y: 800, turn: 6 },
+  { x: 800, y: 812, turn: -11 },
+] as const
+const DIGIT = { size: 900, weight: 500, track: -0.05 }
+
+export const year = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.year)
+  const spin = go(t, b(CUT.ring) - 15, 15, 0, 1, IN)
+  ground(ctx, '#000')
+  ctx.save()
+  ctx.globalCompositeOperation = 'difference'
+  DIGITS.forEach((digit, index) => {
+    const at = start + (index * BEAT) / 2 - 3
+    const glyph = reel.year[index]
+    if (t < at || !glyph) return
+    const side = index % 2 ? 1 : -1
+    const shown = go(t, at, 26)
+    const drift = Math.max(0, ticks(t, CUT.year + 2)) * -1.6 * side
+    const reach = 0.2 + 0.8 * shown + spin * 2
+    const scale = 0.25 + 0.75 * shown + spin * 1.3
+    ctx.save()
+    ctx.translate(C + (digit.x - C) * reach, C + (digit.y - C) * reach)
+    ctx.rotate(((digit.turn + drift + (1 - shown) * 70 * side + spin * 40 * side) * Math.PI) / 180)
+    ctx.scale(scale, scale)
+    glyphs(ctx, glyph, -widthOf(glyph, DIGIT) / 2, baseline(DIGIT.size, 0.8) - 0.4 * DIGIT.size, { ...DIGIT, color: BONE })
+    ctx.restore()
+  })
+  ctx.restore()
 }
