@@ -343,6 +343,63 @@ input[type='range']::-moz-range-thumb {
   background: var(--ink);
 }
 
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 112px);
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: clamp(64px, 10vw, 140px) 0 clamp(48px, 7vw, 96px);
+}
+
+.faq h2 {
+  font-size: clamp(2rem, 3.6vw, 3.4rem);
+  letter-spacing: -0.05em;
+  line-height: 1;
+}
+
+details {
+  border-top: 1px solid var(--line);
+}
+
+details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 68px;
+  font-size: 1.14rem;
+  font-weight: 600;
+  letter-spacing: -0.026em;
+  list-style: none;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::after {
+  content: '+';
+  font-size: 1.6rem;
+  font-weight: 500;
+  transition: transform 0.3s var(--glide);
+}
+
+details[open] summary::after {
+  transform: rotate(45deg);
+}
+
+details p {
+  max-width: 36em;
+  padding-bottom: 24px;
+  color: var(--dim);
+}
+
 .guide {
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
 }
