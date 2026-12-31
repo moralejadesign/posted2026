@@ -1,0 +1,124 @@
+
+export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
+export type Surface = HTMLCanvasElement | OffscreenCanvas
+export type Align = 'left' | 'right' | 'center'
+
+export const S = 1080
+export const C = S / 2
+export const INK = '#0A0A0B'
+export const BONE = '#ECE9E1'
+export const ACCENT = '#3454FF'
+export const FAMILY = 'Geist'
+
+const ASCENT = 1.005
+const DESCENT = 0.295
+const SAMPLE = 100
+const FALLBACK = 'system-ui, sans-serif'
+
+export type Style = { size: number; weight?: number; track?: number }
+
+type Run = { glyphs: string[]; at: number[]; width: number }
+
+const runs = new Map<string, Run>()
+
+const segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+
+export const graphemes = (text: string) => Array.from(segmenter.segment(text), (part) => part.segment)
+
+export const tracking = (size: number) => (size > 120 ? -0.06 : size > 60 ? -0.045 : -0.02)
+
+const fontOf = (size: number, weight: number) => `${weight} ${size}px ${FAMILY}, ${FALLBACK}`
+
+export const surface = (width: number, height: number): Surface =>
+  typeof OffscreenCanvas === 'undefined' ? Object.assign(document.createElement('canvas'), { width, height }) : new OffscreenCanvas(width, height)
+
+export const contextOf = (canvas: Surface): Ctx => {
+  const ctx = canvas.getContext('2d') as Ctx | null
+  if (!ctx) throw new Error('No 2d context')
+  return ctx
+}
+
+let ruler: Ctx | null = null
+
+const measured = (text: string, weight: number): Run => {
+  const key = `${weight}|${text}`
+  const known = runs.get(key)
+  if (known) return known
+  ruler ??= contextOf(surface(1, 1))
+  ruler.font = fontOf(SAMPLE, weight)
+  const glyphs = graphemes(text)
+  const at: number[] = []
+  let before = ''
+  for (const glyph of glyphs) {
+    const joined = ruler.measureText(before + glyph).width
+    at.push((joined - ruler.measureText(glyph).width) / SAMPLE)
+    before += glyph
+  }
+  const run = { glyphs, at, width: ruler.measureText(text).width / SAMPLE }
+  if (runs.size > 2000) runs.clear()
+  runs.set(key, run)
+  return run
+}
+
+export const forgetMeasures = () => runs.clear()
+
+export const widthOf = (text: string, { size, weight = 500, track = tracking(size) }: Style) => {
+  const run = measured(text, weight)
+  return (run.width + run.glyphs.length * track) * size
+}
+
+export const fit = (text: string, style: Style, room: number): number => {
+  const track = style.track ?? tracking(style.size)
+  const width = widthOf(text, { ...style, track })
+  return width <= room ? style.size : (style.size * room) / width
+}
+
+export const fitAll = (texts: string[], style: Style, room: number) => Math.min(style.size, ...texts.map((text) => fit(text, style, room)))
+
+export const clipped = (text: string, style: Style, room: number): string => {
+  if (widthOf(text, style) <= room) return text
+  const glyphs = graphemes(text.replace(/…$/, ''))
+  while (glyphs.length > 1 && widthOf(`${glyphs.join('').trimEnd()}…`, style) > room) glyphs.pop()
+  return `${glyphs.join('').trimEnd()}…`
+}
+
+export const baseline = (size: number, line = 1) => (line * size - (ASCENT + DESCENT) * size) / 2 + ASCENT * size
+
+export type Glyphs = Style & { color: string; stroke?: number }
+
+export const glyphs = (ctx: Ctx, text: string, x: number, y: number, { size, weight = 500, track = tracking(size), color, stroke }: Glyphs) => {
+  const run = measured(text, weight)
+  ctx.font = fontOf(size, weight)
+  ctx.textAlign = 'left'
+  ctx.textBaseline = 'alphabetic'
+  if (stroke) {
+    ctx.strokeStyle = color
+    ctx.lineWidth = stroke
+    ctx.lineJoin = 'round'
+  } else ctx.fillStyle = color
+  run.glyphs.forEach((glyph, index) => {
+    if (glyph === ' ') return
+    const left = x + ((run.at[index] ?? 0) + index * track) * size
+    if (stroke) ctx.strokeText(glyph, left, y)
+    else ctx.fillText(glyph, left, y)
+  })
+}
+
+export type Box = Style & { x: number; y: number; color: string; align?: Align; line?: number }
+
+const leftOf = (text: string, { x, align = 'left', ...style }: Box) => {
+  const width = align === 'left' ? 0 : widthOf(text, style)
+  return align === 'left' ? x : align === 'right' ? x - width : x - width / 2
+}
+
+export const text = (ctx: Ctx, value: string, box: Box) =>
+  glyphs(ctx, value, leftOf(value, box), box.y + baseline(box.size, box.line), box)
+
+export const within = (ctx: Ctx, shape: () => void, paint: () => void) => {
+  ctx.save()
+  ctx.beginPath()
+  shape()
+  ctx.clip()
+  paint()
+  ctx.restore()
+}
