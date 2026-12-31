@@ -1,7 +1,7 @@
-import { FIELD_DOTS, type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, baseline, blend, clipped, disc, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, text, widthOf, within, type Ctx } from '../pen'
+import { FIELD_DOTS, type Card, type Reel } from '../reel'
+import { ACCENT, BONE, C, INK, S, baseline, blend, clipped, contextOf, disc, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, surface, text, widthOf, within, type Ctx, type Surface } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, INOUT, LIFT, POP, RUSH, SETTLE, b, go, kick, lerp, ticks } from '../time'
+import { CUT, IN, INOUT, LIFT, LINEAR, POP, RUSH, SETTLE, SNAP, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -345,4 +345,108 @@ export const orbit = (ctx: Ctx, t: number, reel: Reel) => {
     ctx.restore()
   })
   rise(ctx, t, { lines: heading, size: 52, x: 64, y: 60, line: 1.05, color: BONE, at: start + 10, out: end - 18 })
+}
+
+const CARD = { x: 90, width: 900, height: 316, detail: 1.5 }
+const DEPTH = 1100
+const TILTS = [-84, -52, -10, 10, 52, 84]
+const TOPS = [-560, -206, 118, 646, 970, 1330]
+
+const along = (stops: readonly number[], at: number) => {
+  const place = Math.max(0, Math.min(stops.length - 1.0001, at + 2))
+  const index = Math.floor(place)
+  return lerp(stops[index] ?? 0, stops[index + 1] ?? 0, place - index)
+}
+
+const balanced = (title: string, size: number, room: number): string[] => {
+  const words = title.split(/\s+/).filter(Boolean)
+  const width = (part: string[]) => widthOf(part.join(' '), { size, track: -0.03 })
+  if (words.length < 2 || width(words) <= room * 0.62) return [clipped(words.join(' '), { size, track: -0.03 }, room)]
+  let split = 1
+  for (let index = 1; index < words.length; index++) {
+    const worst = (at: number) => Math.max(width(words.slice(0, at)), width(words.slice(at)))
+    if (worst(index) < worst(split)) split = index
+  }
+  return [words.slice(0, split), words.slice(split)].map((part) => clipped(part.join(' '), { size, track: -0.03 }, room))
+}
+
+const cardArt = ({ title, value, unit }: Card, color: string): Surface => {
+  const canvas = surface(CARD.width * CARD.detail, CARD.height * CARD.detail)
+  const ctx = contextOf(canvas)
+  ctx.scale(CARD.detail, CARD.detail)
+  balanced(title, 46, 780).forEach((line, index) => text(ctx, line, { size: 46, track: -0.03, x: 40, y: 34 + index * 50.6, line: 1.1, color }))
+  const size = fit(value, { size: 118, weight: 600, track: -0.06 }, 560)
+  const y = CARD.height - 34 - 0.13 * 118
+  glyphs(ctx, value, 40, y, { size, weight: 600, track: -0.06, color })
+  glyphs(ctx, unit, 40 + widthOf(value, { size, weight: 600, track: -0.06 }) + 16, y, { size: 36, track: -0.02, color })
+  return canvas
+}
+
+const wheelArt = remembered(({ wheel }) => wheel.cards.map((card, index) => (card ? cardArt(card, index === 0 ? BONE : INK) : null)))
+
+const tilted = (ctx: Ctx, art: Surface, hinge: number, below: boolean, degrees: number, back: string, shade: number, pixel: number) => {
+  const [sin, cos] = [Math.sin((degrees * Math.PI) / 180), Math.cos((degrees * Math.PI) / 180)]
+  const [near, far] = below ? [0, CARD.height] : [-CARD.height, 0]
+  const zoom = (along: number) => DEPTH / (DEPTH - along * sin)
+  const row = (along: number) => C + (hinge + along * cos - C) * zoom(along)
+  const edge = (along: number, right: boolean) => C + (CARD.x + (right ? CARD.width : 0) - C) * zoom(along)
+  const [top, bottom] = [row(near), row(far)]
+  if (bottom <= 0 || top >= S || bottom - top < 0.5) return
+  const shape = () => {
+    ctx.beginPath()
+    ctx.moveTo(edge(near, false), top)
+    ctx.lineTo(edge(near, true), top)
+    ctx.lineTo(edge(far, true), bottom)
+    ctx.lineTo(edge(far, false), bottom)
+    ctx.closePath()
+  }
+  ctx.fillStyle = back
+  shape()
+  ctx.fill()
+  const source = (y: number) => ((y - C) * DEPTH - DEPTH * (hinge - C)) / (DEPTH * cos + (y - C) * sin)
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0)
+  ctx.imageSmoothingQuality = 'high'
+  for (let line = Math.max(0, Math.ceil(top * pixel)); line < Math.min(S * pixel, Math.floor(bottom * pixel)); line++) {
+    const [from, to] = [source(line / pixel), source((line + 1) / pixel)]
+    const y = Math.max(0, from - near)
+    const height = Math.min(CARD.height, to - near) - y
+    if (height <= 0) continue
+    const scale = zoom((from + to) / 2)
+    ctx.drawImage(art, 0, y * CARD.detail, CARD.width * CARD.detail, height * CARD.detail, (C + (CARD.x - C) * scale) * pixel, line, CARD.width * scale * pixel, 1)
+  }
+  ctx.restore()
+  if (shade > 0) {
+    ctx.fillStyle = blend('ink', 'ink', 0, shade)
+    shape()
+    ctx.fill()
+  }
+}
+
+export const wheel = (ctx: Ctx, t: number, reel: Reel, pixel: number) => {
+  const start = b(CUT.wheel)
+  const end = b(CUT.outro)
+  const snap = (beat: number) => go(t, start + b(beat) - 9, 24, 0, 1, SNAP)
+  const spin = 4.6 - go(t, start - 8, 32, 0, 1.6) - snap(1) - snap(3) - snap(5)
+  const enter = go(t, start - 8, 34, 1, 0) + go(t, end - 15, 15, 0, 1.25, IN)
+  const creep = go(t, start + b(5.6), b(1.4), 0, 1, LINEAR)
+  const { cards, left, right } = reel.wheel
+  const side = fitAll([left, right], { size: 40 }, C - 108 - 40)
+  const y = C - 20 + (40 - side) / 2
+  ground(ctx, INK)
+  rise(ctx, t, { lines: [left], size: side, x: C - 108, y, align: 'right', color: BONE, at: start + 10, out: end - 18 })
+  rise(ctx, t, { lines: [right], size: side, x: C + 108, y, color: BONE, at: start + 14, out: end - 18 })
+  const art = wheelArt(reel)
+  const count = cards.length
+  cards
+    .map((_, index) => ({ index, at: ((((index - spin + 2) % count) + count) % count) - 2 }))
+    .sort((one, other) => Math.abs(other.at - 0.5) - Math.abs(one.at - 0.5))
+    .forEach(({ index, at }) => {
+      const image = art[index]
+      if (!image) return
+      const below = at >= 0.5
+      const top = along(TOPS, at) + enter * (below ? 760 : -760) + creep * (below ? 7 : -7)
+      const shade = Math.min(1, Math.max(0, Math.abs(at - 0.5) - 0.5)) * 0.42
+      tilted(ctx, image, below ? top : top + CARD.height, below, along(TILTS, at), index === 0 ? ACCENT : BONE, shade, pixel)
+    })
 }
