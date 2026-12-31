@@ -441,6 +441,11 @@ input[type='range']::-moz-range-thumb {
   font-size: clamp(2.3rem, 4.2vw, 4rem);
 }
 
+.visitor .button,
+.alone .button {
+  margin-top: 10px;
+}
+
 .photo {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
@@ -624,4 +629,16 @@ input[type='text']:focus {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0 24px;
+}
+
+.alone {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+  max-width: 900px;
+}
+
+.side[data-ready='false'] {
+  visibility: hidden;
 }
