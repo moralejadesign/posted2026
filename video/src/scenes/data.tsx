@@ -164,3 +164,39 @@ export const Followers = () => {
     </Ground>
   )
 }
+
+const mix = (p: number) => [0x0a, 0x0a, 0x0b].map((v, i) => Math.round(lerp(v, [0x34, 0x54, 0xff][i], p))).join(',')
+
+const BEST = person.week.reduce((top, [, v], i) => (v > person.week[top][1] ? i : top), 0)
+
+export const Week = () => {
+  const t = useT()
+  const s = b(CUT.week)
+  const end = b(CUT.places)
+  const roll = go(t, s - 8, b(2) + 8, -17, 0, (x) => 1 - Math.pow(1 - x, 4))
+  const iris = go(t, end - 15, 15, 780, 70, IN)
+  const landed = go(t, s + b(2), 14)
+  const rows = Array.from({ length: 11 }, (_, j) => Math.round(roll) + j - 5)
+  return (
+    <Ground color={BONE} style={{ clipPath: t > end - 16 ? `circle(${iris}px at 50% 50%)` : undefined }}>
+      {rows.map((i) => {
+        const [day, v] = person.week[(((i + BEST) % 7) + 7) % 7]
+        const off = i - roll
+        const near = Math.min(4, Math.abs(off))
+        if (near > 3.6) return null
+        const o = near < 1 ? lerp(1, 0.42, near) : near < 2 ? lerp(0.42, 0.26, near - 1) : near < 3 ? lerp(0.26, 0.15, near - 2) : lerp(0.15, 0, (near - 3) / 0.6)
+        const top = C - 62 + off * 122
+        return (
+          <React.Fragment key={i}>
+            <Text size={92} right={C + 108} y={top} lh={124 / 92} color={`rgba(10,10,11,${o})`} weight={600} align="right">{day}</Text>
+            <Text size={92} x={C + 108} y={top} lh={124 / 92} color={`rgba(${mix(i === 0 ? landed : 0)},${o})`} weight={600}>{n(v)}</Text>
+          </React.Fragment>
+        )
+      })}
+      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 100, background: `linear-gradient(${BONE} 78%, rgba(236,233,225,0))` }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 100, background: `linear-gradient(rgba(236,233,225,0), ${BONE} 22%)` }} />
+      <Rise size={36} x={62} y={40} at={s + 8} lines={['El día con más movimiento']} />
+      <Rise size={36} right={62} bottom={40} align="right" at={s + 14} lines={['Impresiones promedio']} />
+    </Ground>
+  )
+}
