@@ -878,6 +878,20 @@ input[type='text']:focus {
   }
 }
 
+@media (max-width: 360px) {
+  header nav {
+    gap: 0;
+  }
+
+  header nav button {
+    min-width: 34px;
+  }
+
+  .star {
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
