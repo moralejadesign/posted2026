@@ -1,3 +1,4 @@
+import { ADDRESS } from '../../project'
 import type { Reel } from '../reel'
 import { ACCENT, BONE, C, INK, baseline, contextOf, disc, fit, frame, glyphs, graphemes, ground, handles, surface, widthOf, within, type Ctx, type Surface } from '../pen'
 import { BEAT, CUT, IN, POP, b, go, ticks } from '../time'
@@ -134,7 +135,7 @@ export const titleRing = (ctx: Ctx, t: number, reel: Reel) => {
   ctx.rotate((spin * Math.PI) / 180)
   ctx.scale(0.6 + 0.4 * open, 0.6 + 0.4 * open)
   arcText(ctx, reel.title, 0)
-  arcText(ctx, reel.title, Math.PI)
+  arcText(ctx, ADDRESS, Math.PI)
   for (const side of [-1, 1]) disc(ctx, side * (RADIUS + 11), 0, 4.5, BONE)
   ctx.restore()
 }

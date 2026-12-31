@@ -1,5 +1,7 @@
 export const NAME = 'posted2026'
 
+export const ADDRESS = 'recap.moraleja.co'
+
 export const REPOSITORY = {
   url: 'https://github.com/moralejadesign/posted2026',
   api: 'https://api.github.com/repos/moralejadesign/posted2026',

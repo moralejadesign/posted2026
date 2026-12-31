@@ -1,8 +1,9 @@
+import { address } from './address'
 import { BONE, INK, ground, type Ctx } from './pen'
 import type { Reel } from './reel'
 import { climb, field, orbit, outro, record, ring, total, week, wheel } from './scenes/data'
 import { lockup, portrait, titleRing, year, type Portrait } from './scenes/intro'
-import { CUT, DURATION, LINEAR, OUT, POP, b, go, kick, lerp } from './time'
+import { CUT, DURATION, INOUT, LINEAR, OUT, POP, b, go, kick, lerp } from './time'
 
 export type Film = { reel: Reel; portrait: Portrait }
 
@@ -49,6 +50,7 @@ export const paintFilm = (ctx: Ctx, { reel, portrait: face }: Film, t: number, p
   }
   titleRing(ctx, t, reel)
   portrait(ctx, face, diameter(t), Math.max(span(t, CUT.total, CUT.people, 14), span(t, CUT.climb, CUT.record, 7)), BONE)
+  address(ctx, go(t, b(0.25), 20) * (1 - go(t, b(CUT.outro) - 4, 14, 0, 1, INOUT)))
 }
 
 export const CHAPTERS = [CUT.lockup, CUT.ring, CUT.total, CUT.people, CUT.climb, CUT.record, CUT.week, CUT.orbit, CUT.wheel, CUT.outro].map((beat) => b(beat) / DURATION)

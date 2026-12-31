@@ -1,4 +1,5 @@
 import type { Copy, Pair } from '../copy/types'
+import { ADDRESS } from '../project'
 import { capitalised, type Format } from '../story/format'
 import type { Story } from '../story/schema'
 import type { Share, Wrapped } from '../wrapped/types'
@@ -147,6 +148,7 @@ export const buildReel = (story: Story, copy: Copy['film'], format: Format): Ree
   const averages = week.map((value) => value ?? -1)
   return {
     title: copy.title(year),
+    invite: `${copy.invite} ${ADDRESS}`,
     year: String(year),
     first: firstName(person.name) || copy.you,
     name: person.name || copy.you,

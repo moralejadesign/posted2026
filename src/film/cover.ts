@@ -1,3 +1,4 @@
+import { address } from './address'
 import type { Film } from './film'
 import { ACCENT, BONE, C, INK, S, blend, fit, glyphs, ground, handles, text, widthOf, type Ctx } from './pen'
 import type { Reel } from './reel'
@@ -60,4 +61,5 @@ export const paintCover = (ctx: Ctx, { reel, portrait: face }: Film, pixel: numb
   ctx.fillRect(x, y, width, height)
   text(ctx, reel.title, { ...TAG, x: x + 20, y, line: height / TAG.size, color: BONE })
   handles(ctx, x, y, width, height, ACCENT)
+  address(ctx)
 }

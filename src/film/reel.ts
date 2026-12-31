@@ -8,6 +8,7 @@ export type Tile = { label: string; value: string; foot: string; words?: boolean
 
 export type Reel = {
   title: string
+  invite: string
   year: string
   first: string
   name: string

@@ -6,6 +6,7 @@ export const pt: Copy = {
   film: {
     you: 'Seu ano',
     title: (year) => `LinkedIn Wrap-Up ${year}`,
+    invite: 'Faça o seu:',
     impressions: some('impressão', 'impressões'),
     reached: some('pessoa alcançada', 'pessoas alcançadas'),
     engagements: some('interação', 'interações'),

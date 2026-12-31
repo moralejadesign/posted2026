@@ -96,7 +96,16 @@ const tile = (ctx: Ctx, { label, value, foot, words }: Tile, x: number, y: numbe
   text(ctx, clipped(foot, small, room), { ...small, x: x + EDGE, y: y + height - 26 - small.size, color: front })
 }
 
-export const paintSummary = (ctx: Ctx, { reel, portrait: face }: Film, place: string, pixel: number) => {
+const invitation = (ctx: Ctx, { invite }: Reel) => {
+  const style = { size: 36, weight: 600, track: -0.02 }
+  const [width, height] = [widthOf(invite, style) + 40, 54]
+  const [x, y] = [S - EDGE - width, TOP + BAND - 68]
+  fill(ctx, INK, x, y, width, height)
+  text(ctx, invite, { ...style, x: x + 20, y, line: height / style.size, color: BONE })
+  handles(ctx, x, y, width, height)
+}
+
+export const paintSummary = (ctx: Ctx, { reel, portrait: face }: Film, pixel: number) => {
   ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
   fill(ctx, INK, 0, 0, SUMMARY.width, SUMMARY.height)
   days(ctx, reel)
@@ -109,9 +118,9 @@ export const paintSummary = (ctx: Ctx, { reel, portrait: face }: Film, place: st
   fill(ctx, ACCENT, 0, TOP, S, BAND)
   const { value, word } = reel.total
   const size = fit(value, { size: 224, weight: 600 }, S - EDGE * 2 + 16)
-  text(ctx, value, { size, weight: 600, x: EDGE - size * 0.04, y: TOP + 112 - size / 2, color: BONE })
+  text(ctx, value, { size, weight: 600, x: EDGE - size * 0.04, y: TOP + 100 - size / 2, color: BONE })
   text(ctx, word, { size: 40, x: EDGE, y: TOP + BAND - 62, color: BONE })
-  text(ctx, place, { size: 32, x: S - EDGE, y: TOP + BAND - 57, align: 'right', color: BONE })
+  invitation(ctx, reel)
 
   const rows = Math.ceil(reel.summary.length / 2)
   const height = (SUMMARY.height - TOP - BAND) / rows
