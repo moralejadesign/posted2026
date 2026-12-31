@@ -1,5 +1,5 @@
 import type { Reel } from '../reel'
-import { BONE, C, INK, baseline, fit, frame, glyphs, graphemes, ground, handles, widthOf, within, type Ctx } from '../pen'
+import { ACCENT, BONE, C, INK, baseline, contextOf, disc, fit, frame, glyphs, graphemes, ground, handles, surface, widthOf, within, type Ctx, type Surface } from '../pen'
 import { BEAT, CUT, IN, POP, b, go, ticks } from '../time'
 
 const LABEL = { size: 78, weight: 500, track: -0.045 }
@@ -104,3 +104,67 @@ export const year = (ctx: Ctx, t: number, reel: Reel) => {
   })
   ctx.restore()
 }
+
+const BAND = 68
+const RADIUS = 123
+const TITLE = { size: 31, weight: 600, track: -0.01 }
+
+const arcText = (ctx: Ctx, text: string, middle: number) => {
+  const size = fit(text, TITLE, Math.PI * RADIUS * 0.9)
+  const style = { ...TITLE, size }
+  let along = -widthOf(text, style) / 2
+  for (const glyph of graphemes(text)) {
+    const width = widthOf(glyph, style)
+    ctx.save()
+    ctx.rotate(middle + (along + width / 2) / RADIUS)
+    glyphs(ctx, glyph, -width / 2, -RADIUS, { ...style, color: BONE })
+    ctx.restore()
+    along += width
+  }
+}
+
+export const titleRing = (ctx: Ctx, t: number, reel: Reel) => {
+  const open = go(t, b(CUT.year) - 2, 26, 0, 1, POP) * (1 - go(t, b(CUT.ring) - 17, 13, 0, 1, IN))
+  if (open <= 0.001) return
+  const spin = -8 + (1 - go(t, b(CUT.year) - 2, 50)) * -200 + (t - b(6.5)) * 0.22
+  disc(ctx, C, C, 70 + (30 + BAND) * open, ACCENT)
+  ctx.save()
+  ctx.globalAlpha = Math.min(1, open * 1.4)
+  ctx.translate(C, C)
+  ctx.rotate((spin * Math.PI) / 180)
+  ctx.scale(0.6 + 0.4 * open, 0.6 + 0.4 * open)
+  arcText(ctx, reel.title, 0)
+  arcText(ctx, reel.title, Math.PI)
+  for (const side of [-1, 1]) disc(ctx, side * (RADIUS + 11), 0, 4.5, BONE)
+  ctx.restore()
+}
+
+export type Portrait = { image: CanvasImageSource; size: number }
+
+export const monogram = (initials: string): Portrait => {
+  const size = 640
+  const canvas: Surface = surface(size, size)
+  const ctx = contextOf(canvas)
+  ctx.fillStyle = BONE
+  ctx.fillRect(0, 0, size, size)
+  const style = { size: 300, weight: 600, track: -0.05 }
+  const fitted = fit(initials, style, size * 0.66)
+  const width = widthOf(initials, { ...style, size: fitted })
+  glyphs(ctx, initials, (size - width) / 2, size / 2 + 0.355 * fitted, { ...style, size: fitted, color: INK })
+  return { image: canvas, size }
+}
+
+export const portrait = (ctx: Ctx, { image, size }: Portrait, diameter: number, gap: number, ring: string) => {
+  const radius = diameter / 2
+  if (radius <= 0) return
+  if (gap > 0.1) disc(ctx, C, C, radius + gap, ring)
+  within(
+    ctx,
+    () => ctx.arc(C, C, radius, 0, Math.PI * 2),
+    () => {
+      ctx.imageSmoothingQuality = 'high'
+      ctx.drawImage(image, 0, 0, size, size, C - radius, C - radius, diameter, diameter)
+    },
+  )
+}
+
