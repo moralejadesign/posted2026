@@ -2,7 +2,8 @@ import React from 'react'
 import { Easing } from 'remotion'
 import { ACCENT, BONE, C, Canvas, Ground, INK, Odo, Rise, S, Text, lerp } from '../kit'
 import { n, person, title } from '../person'
-import { CUT, IN, INOUT, POP, b, go, kick, ticks, useT } from '../time'
+import { Handles } from './intro'
+import { CUT, IN, INOUT, OUT, POP, b, go, kick, ticks, useT } from '../time'
 
 export const Ring = () => {
   const t = useT()
@@ -312,5 +313,38 @@ export const Record = () => {
       )}
       <Rise size={48} x={360} w={360} y={676} align="center" lh={1.08} color={BONE} at={b(CUT.record + 4) - 4} out={end - 24} lines={['Tres récords', 'en un día']} />
     </div>
+  )
+}
+
+// Cierra con la misma caja de selección que abre el video: termina de escribirse en el golpe final
+const Signature: React.FC<{ at: number }> = ({ at }) => {
+  const t = useT()
+  if (t < at) return null
+  const shown = Math.min(title.length, Math.floor(((t - at) / b(1)) * (title.length - 1)) + 1)
+  return (
+    <div style={{ position: 'absolute', left: 0, right: 0, bottom: 58, display: 'flex', justifyContent: 'center' }}>
+      <div style={{ position: 'relative', background: ACCENT, border: `2px solid ${BONE}`, padding: '9px 18px 12px', fontSize: 38, lineHeight: 1, letterSpacing: '-0.02em', whiteSpace: 'pre' }}>
+        {title.slice(0, shown)}
+        <Handles fill={ACCENT} />
+      </div>
+    </div>
+  )
+}
+
+export const Outro = () => {
+  const t = useT()
+  const s = b(CUT.outro)
+  return (
+    <Ground color={INK}>
+      <Text size={100} x={0} w={S} y={96} align="center" weight={600}>
+        {[...person.name].map((ch, i) => (
+          <span key={i} style={{ display: 'inline-block', whiteSpace: 'pre', clipPath: 'inset(-0.04em -0.2em -0.2em)' }}>
+            <span style={{ display: 'inline-block', translate: `0 ${go(t, s + 8 + i * 1.6, 32, 125, 0, OUT)}%` }}>{ch}</span>
+          </span>
+        ))}
+      </Text>
+      <Rise size={46} x={0} w={S} y={808} align="center" lh={1.16} at={s + b(1)} gap={6} lines={person.headlineLines} />
+      <Signature at={s + b(3)} />
+    </Ground>
   )
 }
