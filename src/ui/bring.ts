@@ -1,13 +1,14 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import type { Network } from '../story/schema'
 
 const TYPES = { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
-export const ACCEPT = `.xlsx,.xls,.csv,${Object.keys(TYPES).join()}`
+const ACCEPT: Record<Network, string> = { linkedin: `.xlsx,.xls,.csv,${Object.keys(TYPES).join()}`, x: '.csv,text/csv' }
 
 type Picker = (options: object) => Promise<{ getFile: () => Promise<File> }[]>
 
 const holdsFiles = (event: DragEvent) => event.dataTransfer?.types.includes('Files') === true
 
-export const useBring = (take: (file: File) => void) => {
+export const useBring = (take: (files: File[]) => void) => {
   const [over, setOver] = useState(false)
   const bring = useEffectEvent(take)
   useEffect(() => {
@@ -23,14 +24,14 @@ export const useBring = (take: (file: File) => void) => {
       if (!holdsFiles(event)) return
       event.preventDefault()
       set(0)
-      const file = event.dataTransfer?.files[0]
-      if (file) bring(file)
+      const files = [...(event.dataTransfer?.files ?? [])]
+      if (files.length > 0) bring(files)
     }
     const paste = (event: ClipboardEvent) => {
-      const file = event.clipboardData?.files[0]
-      if (!file) return
+      const files = [...(event.clipboardData?.files ?? [])]
+      if (files.length === 0) return
       event.preventDefault()
-      bring(file)
+      bring(files)
     }
     window.addEventListener('dragenter', enter)
     window.addEventListener('dragleave', leave)
@@ -48,29 +49,31 @@ export const useBring = (take: (file: File) => void) => {
   return over
 }
 
-const throughInput = (accept: string) =>
-  new Promise<File | null>((resolve) => {
-    const input = Object.assign(document.createElement('input'), { type: 'file', accept, hidden: true })
-    const done = (file: File | null) => {
+const throughInput = (accept: string, multiple = false) =>
+  new Promise<File[]>((resolve) => {
+    const input = Object.assign(document.createElement('input'), { type: 'file', accept, multiple, hidden: true })
+    const done = (files: File[]) => {
       input.remove()
-      resolve(file)
+      resolve(files)
     }
-    input.addEventListener('change', () => done(input.files?.[0] ?? null))
-    input.addEventListener('cancel', () => done(null))
+    input.addEventListener('change', () => done([...(input.files ?? [])]))
+    input.addEventListener('cancel', () => done([]))
     document.body.append(input)
     input.click()
   })
 
-export const pickExport = async (): Promise<File | null> => {
+export const pickExport = async (network: Network): Promise<File[]> => {
+  const both = network === 'x'
   const picker = (window as { showOpenFilePicker?: Picker }).showOpenFilePicker
-  if (!picker) return throughInput(ACCEPT)
+  if (!picker) return throughInput(ACCEPT[network], both)
   try {
-    const [handle] = await picker.call(window, { id: 'linkedin-export', startIn: 'downloads', types: [{ description: 'LinkedIn', accept: { ...TYPES, 'text/csv': ['.csv'] } }] })
-    return handle ? await handle.getFile() : null
+    const accept = both ? { 'text/csv': ['.csv'] } : { ...TYPES, 'text/csv': ['.csv'] }
+    const handles = await picker.call(window, { id: `${network}-export`, startIn: 'downloads', multiple: both, types: [{ description: both ? 'X' : 'LinkedIn', accept }] })
+    return await Promise.all(handles.map((handle) => handle.getFile()))
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return null
-    return throughInput(ACCEPT)
+    if (error instanceof DOMException && error.name === 'AbortError') return []
+    return throughInput(ACCEPT[network], both)
   }
 }
 
-export const pickPhoto = () => throughInput('image/*')
+export const pickPhoto = async () => (await throughInput('image/*'))[0] ?? null

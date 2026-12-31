@@ -3,13 +3,12 @@ import type { Copy } from '../copy/types'
 import { firstName } from '../film/build'
 import { paintFilm } from '../film/film'
 import { contextOf, S } from '../film/pen'
-import { nameFrom } from '../keep/linkedin'
 import { chooseFigures, savesFigures, sendFigures } from '../keep/figures'
 import type { Crop, Source } from '../keep/photo'
+import { PROFILES } from '../keep/profile'
 import type { Kept, Link } from '../keep/store'
 import { HEADLINE_LIMIT, NAME_LIMIT } from '../story/schema'
 import { slugOf } from '../story/slug'
-import { coverage } from '../wrapped/insights'
 import { Button } from './Button'
 import { canSend, copyText, keepFile, keepImage, onApple, save, send, usePhone } from './env'
 import { useFilm } from './film'
@@ -21,6 +20,11 @@ import { Summary } from './Summary'
 
 const CLOSING = 1700
 const SHORT = 300
+
+const posting = {
+  linkedin: (words: string) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(words)}`,
+  x: (words: string) => `https://x.com/intent/post?text=${encodeURIComponent(words)}`,
+}
 
 type Props = {
   kept: Kept
@@ -38,7 +42,8 @@ type Props = {
 export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto, onCrop, onLink, onRestart }: Props) => {
   const { studio } = ui
   const { story, photo, link } = kept
-  const { person, wrapped } = story
+  const { network, person, wrapped } = story
+  const { nameFrom } = PROFILES[network]
   const phone = usePhone()
   const apple = onApple()
   const clock = useRef(0)
@@ -48,12 +53,12 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const film = useFilm(useDeferredValue(story), useDeferredValue(photo))
   const base = `${['posted2026', slugOf(person.name)].filter(Boolean).join('-')}`
   const { making, make, cancel } = useMaker(film, `${base}.mp4`)
-  const days = coverage(wrapped)
+  const days = wrapped.span.to - wrapped.span.from
   const ready = making.state === 'ready' ? making.file : null
   const sendable = useMemo(() => ready !== null && (phone || apple) && canSend(ready), [ready, phone, apple])
 
   const download = async () => {
-    if (saving) void sendFigures(story)
+    if (saving && story.network === 'linkedin') void sendFigures(story)
     const file = ready ?? (await make())
     if (file && (apple || !phone)) keepFile(file)
   }
@@ -71,12 +76,12 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   return (
     <main className="split studio">
       <div className="stage">
-        <Player film={film} ui={ui} label={ui.visitor.title(person.name, wrapped.year)} hold={hold} clock={clock} />
+        <Player network={network} film={film} ui={ui} label={ui.visitor.title(person.name, wrapped.year)} hold={hold} clock={clock} />
       </div>
       <div className="side">
         <h1>{studio.title(firstName(person.name))}</h1>
         {days < SHORT && <p className="notice">{ui.short(days)}</p>}
-        <Photo handle={kept.handle} photo={photo} source={source} crop={crop} ui={ui} failed={photoFailed} onFile={onPhoto} onCrop={onCrop} onHold={(held) => setHold(held ? CLOSING : null)} onHandle={(handle) => person.name.trim() === '' && nameFrom(handle) && onPerson({ name: nameFrom(handle) })} />
+        <Photo network={network} handle={kept.handle} photo={photo} source={source} crop={crop} ui={ui} failed={photoFailed} onFile={onPhoto} onCrop={onCrop} onHold={(held) => setHold(held ? CLOSING : null)} onHandle={(handle) => person.name.trim() === '' && nameFrom(handle) && onPerson({ name: nameFrom(handle) })} />
         <label>
           <span>{studio.name}</span>
           <input type="text" autoComplete="name" value={person.name} maxLength={NAME_LIMIT} onChange={(event) => onPerson({ name: event.target.value })} {...holding} />
@@ -96,7 +101,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
               {sendable ? (
                 <Button onClick={() => void send(ready, apple ? undefined : words)}>{apple ? studio.photos.save : studio.send}</Button>
               ) : (
-                <a className="button" href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(words).then(setCopied)}>
+                <a className="button" href={posting[network](words)} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(words).then(setCopied)}>
                   {studio.post}<i /><i /><i /><i />
                 </a>
               )}
@@ -110,17 +115,19 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
           ) : (
             <>
               <Button disabled={!film} onClick={() => void download()}>{studio.download}</Button>
-              <label className="figures">
-                <input
-                  type="checkbox"
-                  checked={saving}
-                  onChange={({ target }) => {
-                    chooseFigures(target.checked)
-                    setSaving(target.checked)
-                  }}
-                />
-                <span>{studio.figures}</span>
-              </label>
+              {network === 'linkedin' && (
+                <label className="figures">
+                  <input
+                    type="checkbox"
+                    checked={saving}
+                    onChange={({ target }) => {
+                      chooseFigures(target.checked)
+                      setSaving(target.checked)
+                    }}
+                  />
+                  <span>{studio.figures}</span>
+                </label>
+              )}
             </>
           )}
           {(making.state === 'failed' || making.state === 'unsupported') && <p className="small" role="alert">{studio[making.state]}</p>}

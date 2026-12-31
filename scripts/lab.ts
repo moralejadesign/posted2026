@@ -1,14 +1,19 @@
 import { COPY } from '../src/copy'
 import { readExport } from '../src/export/analytics'
-import { buildReel, initialsOf } from '../src/film/build'
+import { initialsOf } from '../src/film/build'
 import { paintFilm, type Film } from '../src/film/film'
 import { fontsReady } from '../src/film/fonts'
 import { ACCENT, BONE, INK, contextOf, glyphs, handles, widthOf } from '../src/film/pen'
 import { monogram, type Portrait } from '../src/film/scenes/intro'
+import { paintSummary, SUMMARY } from '../src/film/summary'
+import { tell } from '../src/film/told'
+import { SAMPLE_PHOTO, sampleStory } from '../src/sample'
 import { createFormat } from '../src/story/format'
 import type { Locale } from '../src/story/locale'
-import type { Story } from '../src/story/schema'
+import type { Network, Story } from '../src/story/schema'
 import { buildWrapped } from '../src/wrapped/insights'
+import { parseX } from '../src/x/read'
+import { buildXYear } from '../src/x/year'
 
 const REGIONS: Record<Locale, string> = { es: 'es', en: 'en-US', pt: 'pt-BR' }
 
@@ -21,12 +26,26 @@ const picture = async (url: string): Promise<Portrait> => {
 
 const story = async (url: string, name: string, headline: string, locale: Locale = 'es'): Promise<Story> => {
   const file = new File([await (await fetch(url)).arrayBuffer()], 'export.xlsx')
-  return { version: 1, locale, region: REGIONS[locale], person: { name, headline }, wrapped: buildWrapped(await readExport(file)) }
+  return { version: 1, network: 'linkedin', locale, region: REGIONS[locale], person: { name, headline }, wrapped: buildWrapped(await readExport(file)) }
+}
+
+const xStory = (overview: string, content: string, name = '', headline = '', locale: Locale = 'es'): Story => {
+  const [days, posts] = [parseX(overview), parseX(content)]
+  if (days.kind !== 'overview' || posts.kind !== 'content') throw new Error('Wrong files')
+  return { version: 1, network: 'x', locale, region: REGIONS[locale], person: { name, headline }, wrapped: buildXYear(days.days, posts.posts, posts.handle) }
+}
+
+const sample = async (network: Network, locale: Locale = 'es') => film(sampleStory(network, locale, REGIONS[locale])!, SAMPLE_PHOTO)
+
+const summary = (of: Film) => {
+  const canvas = Object.assign(document.createElement('canvas'), SUMMARY)
+  paintSummary(contextOf(canvas), of, 1)
+  document.body.replaceChildren(canvas)
 }
 
 const film = async (of: Story, photo?: string): Promise<Film> => {
   await fontsReady()
-  return { reel: buildReel(of, COPY[of.locale].film, createFormat(of.region)), portrait: photo ? await picture(photo) : monogram(initialsOf(of.person.name)) }
+  return { ...tell(of, COPY[of.locale], createFormat(of.region)), portrait: photo ? await picture(photo) : monogram(initialsOf(of.person.name || (of.network === 'x' ? of.wrapped.handle : ''))) }
 }
 
 const sheet = (of: Film, times: number[], size = 540, columns = 4) => {
@@ -44,14 +63,14 @@ const sheet = (of: Film, times: number[], size = 540, columns = 4) => {
   return took
 }
 
-Object.assign(window, { lab: { story, film, sheet, paintFilm } })
+Object.assign(window, { lab: { story, xStory, sample, film, sheet, summary, paintFilm } })
 document.title = 'ready'
 
 const cases = async () => {
   const { sheetsOf } = await import('../tests/fixtures')
   const { parseSheets } = await import('../src/export/analytics')
   const make = (options: Parameters<typeof sheetsOf>[0], locale: Locale, name: string, headline = ''): Promise<Film> =>
-    film({ version: 1, locale, region: REGIONS[locale], person: { name, headline }, wrapped: buildWrapped(parseSheets(sheetsOf(options), 'x.xlsx')) })
+    film({ version: 1, network: 'linkedin', locale, region: REGIONS[locale], person: { name, headline }, wrapped: buildWrapped(parseSheets(sheetsOf(options), 'x.xlsx')) })
   const wave = (index: number) => Math.round(400 + 300 * Math.sin(index / 9) + (index % 37 === 0 ? 1800 : 0))
   return {
     tiny: await make({ days: 7, impressions: (index) => [0, 3, 0, 11, 2, 0, 1][index] ?? 0, engagements: () => 0, followers: null, posts: 0, places: [], reached: 9 }, 'en', 'Bo'),
@@ -128,6 +147,7 @@ const example = (): Story => {
   const audience = { location: [share('New York City Metropolitan Area', 14), share('Greater London', 9), share('Toronto', 6), share('San Francisco Bay Area', 5), share('Mexico City Metropolitan Area', 4), share('Madrid', 4), share('Berlin', 3), share('São Paulo', 3)] }
   return {
     version: 1,
+    network: 'linkedin',
     locale: 'en',
     region: 'en-US',
     person: { name: 'Alejandra Morales', headline: 'Founder of Moraleja' },

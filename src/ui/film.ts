@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { COPY } from '../copy'
-import { buildReel, initialsOf } from '../film/build'
+import { initialsOf } from '../film/build'
 import type { Film } from '../film/film'
 import { fontsReady } from '../film/fonts'
 import { monogram, type Portrait } from '../film/scenes/intro'
+import { tell } from '../film/told'
 import { createFormat } from '../story/format'
 import type { Story } from '../story/schema'
 
@@ -40,10 +41,10 @@ const useFace = (url: string | null): Loaded | null => {
 export const useFilm = (story: Story | null, photo: string | null): Film | null => {
   const ready = useFonts()
   const face = useFace(photo)
-  const name = story?.person.name ?? ''
+  const name = story?.person.name || (story?.network === 'x' ? story.wrapped.handle : '')
   const initials = useMemo(() => (ready ? monogram(initialsOf(name)) : null), [ready, name])
-  const reel = useMemo(() => (ready && story ? buildReel(story, COPY[story.locale].film, createFormat(story.region)) : null), [ready, story])
+  const told = useMemo(() => (ready && story ? tell(story, COPY[story.locale], createFormat(story.region)) : null), [ready, story])
   const waiting = photo !== null && face === null
   const portrait = (photo ? face?.portrait : null) ?? initials
-  return useMemo(() => (reel && portrait && !waiting ? { reel, portrait } : null), [reel, portrait, waiting])
+  return useMemo(() => (told && portrait && !waiting ? { ...told, portrait } : null), [told, portrait, waiting])
 }

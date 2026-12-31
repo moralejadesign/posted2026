@@ -47,9 +47,3 @@ Needs `ffmpeg`. Each frame is rendered six times and averaged, which gives the m
 - `src/time.tsx` holds the tempo and the beat where each scene starts.
 - `src/person.ts` and `src/data.json` hold the numbers, name, headline and photo. They are filled in by hand from the LinkedIn export; `scripts/metrics.py` prints most of them.
 - `src/scenes` holds the scenes, and `src/Film.tsx` puts them together.
-
-## Motion references
-
-- https://x.com/hajtrade/status/2135068501685702833
-- https://x.com/hajtrade/status/2135565861222244448
-- https://x.com/relate_studio/status/2136904987687137372

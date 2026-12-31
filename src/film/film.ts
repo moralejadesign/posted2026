@@ -1,11 +1,13 @@
 import { address } from './address'
+import { DOTS_POSTER, paintDots, type DotsFilm } from './dots/film'
 import { BONE, INK, ground, type Ctx } from './pen'
 import type { Reel } from './reel'
 import { climb, field, orbit, outro, record, ring, total, week, wheel } from './scenes/data'
 import { lockup, portrait, titleRing, year, type Portrait } from './scenes/intro'
 import { CUT, DURATION, INOUT, LINEAR, OUT, POP, b, go, kick, lerp } from './time'
 
-export type Film = { reel: Reel; portrait: Portrait }
+export type LinesFilm = { network: 'linkedin'; reel: Reel; portrait: Portrait }
+export type Film = LinesFilm | DotsFilm
 
 type Scene = { paint: (ctx: Ctx, t: number, reel: Reel, pixel: number) => void; from: number; to: number }
 
@@ -39,7 +41,7 @@ const diameter = (t: number) => {
 
 const span = (t: number, from: number, to: number, gap: number) => gap * go(t, b(from) - 2, 14) * (1 - go(t, b(to) - 16, 10))
 
-export const paintFilm = (ctx: Ctx, { reel, portrait: face }: Film, t: number, pixel: number) => {
+const paintLines = (ctx: Ctx, { reel, portrait: face }: LinesFilm, t: number, pixel: number) => {
   ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
   ground(ctx, INK)
   for (const { paint, from, to } of SCENES) {
@@ -53,7 +55,9 @@ export const paintFilm = (ctx: Ctx, { reel, portrait: face }: Film, t: number, p
   address(ctx, go(t, b(0.25), 20) * (1 - go(t, b(CUT.outro) - 4, 14, 0, 1, INOUT)))
 }
 
+export const paintFilm = (ctx: Ctx, film: Film, t: number, pixel: number) => (film.network === 'x' ? paintDots(ctx, film, t, pixel) : paintLines(ctx, film, t, pixel))
+
 export const CHAPTERS = [CUT.lockup, CUT.ring, CUT.total, CUT.people, CUT.climb, CUT.record, CUT.week, CUT.orbit, CUT.wheel, CUT.outro].map((beat) => b(beat) / DURATION)
 
-export const POSTER = b(11.4)
+export const POSTER = { linkedin: b(11.4), x: DOTS_POSTER }
 

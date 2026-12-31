@@ -1,5 +1,6 @@
 import { address } from './address'
-import type { Film } from './film'
+import { paintDotsCover } from './dots/film'
+import type { Film, LinesFilm } from './film'
 import { ACCENT, BONE, C, INK, S, blend, fit, glyphs, ground, handles, text, widthOf, type Ctx } from './pen'
 import type { Reel } from './reel'
 import { portrait } from './scenes/intro'
@@ -39,7 +40,7 @@ const rays = (ctx: Ctx, { ring }: Reel) => {
   ctx.fill()
 }
 
-export const paintCover = (ctx: Ctx, { reel, portrait: face }: Film, pixel: number) => {
+const paintSun = (ctx: Ctx, { reel, portrait: face }: LinesFilm, pixel: number) => {
   ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
   ground(ctx, ACCENT)
   rays(ctx, reel)
@@ -63,3 +64,5 @@ export const paintCover = (ctx: Ctx, { reel, portrait: face }: Film, pixel: numb
   handles(ctx, x, y, width, height, ACCENT)
   address(ctx)
 }
+
+export const paintCover = (ctx: Ctx, film: Film, pixel: number) => (film.network === 'x' ? paintDotsCover(ctx, film, pixel) : paintSun(ctx, film, pixel))

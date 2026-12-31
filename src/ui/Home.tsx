@@ -4,29 +4,33 @@ import { firstName } from '../film/build'
 import { regionFrom, type Locale } from '../story/locale'
 import { SAMPLE_PHOTO, sampleStory } from '../sample'
 import { Button } from './Button'
+import { Choice, type Chosen } from './Choice'
 import { goTo } from './env'
 import { useFilm } from './film'
 import { Player } from './Player'
 
-type Props = { locale: Locale; ui: Copy['ui']; hasVideo: boolean; onPick: () => void }
+type Props = Chosen & { locale: Locale; ui: Copy['ui']; note?: string; hasVideo: boolean; onPick: () => void }
 
-export const Home = ({ locale, ui, hasVideo, onPick }: Props) => {
-  const story = useMemo(() => sampleStory(locale, regionFrom(locale, navigator.languages)), [locale])
+export const Home = ({ locale, ui, note, hasVideo, onPick, ...chosen }: Props) => {
+  const { network } = chosen
+  const story = useMemo(() => sampleStory(network, locale, regionFrom(locale, navigator.languages)), [network, locale])
   const film = useFilm(story, SAMPLE_PHOTO)
   const name = firstName(story?.person.name ?? '')
   return (
     <main>
       <section className="split home">
         <div className="side">
+          <Choice {...chosen} label={ui.choose} />
           <h1>{ui.headline}</h1>
           <p className="lead">{ui.lead}</p>
           <div className="actions">
             <Button onClick={() => goTo('guide')}>{ui.start}</Button>
             <button type="button" className="text" onClick={() => (hasVideo ? goTo('video') : onPick())}>{hasVideo ? ui.mine : ui.haveFile}</button>
           </div>
+          {note && <p className="small">{note}</p>}
         </div>
         <div className="stage">
-          <Player film={film} ui={ui} label={ui.sample(name)} />
+          <Player key={network} network={network} film={film} ui={ui} label={ui.sample(name)} />
           <p className="small caption">{ui.sample(name)}</p>
         </div>
       </section>

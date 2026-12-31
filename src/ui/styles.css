@@ -257,6 +257,31 @@ header nav button[aria-pressed='true'] {
   display: none;
 }
 
+.choice {
+  display: flex;
+  justify-self: start;
+  border: 2px solid var(--line);
+}
+
+.choice button {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 0 18px;
+  color: var(--dim);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  transition: background 0.2s, color 0.2s;
+}
+
+.choice button:hover {
+  color: var(--bone);
+}
+
+.choice button[aria-pressed='true'] {
+  background: var(--bone);
+  color: var(--ink);
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -537,6 +562,46 @@ details p {
   gap: 14px;
 }
 
+.files {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.files .steps + .open,
+.files .problem + .open {
+  margin-top: 8px;
+  padding-left: 0;
+}
+
+.got {
+  padding: 0;
+  list-style: none;
+}
+
+.got li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.got li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.got b {
+  color: var(--dim);
+  font-weight: 500;
+}
+
+.got li[data-here='true'] b {
+  padding: 4px 10px;
+  background: var(--accent);
+  color: var(--bone);
+}
+
 .open + .steps {
   margin-top: 8px;
 }
@@ -581,19 +646,19 @@ details p {
   align-items: start;
 }
 
-.linkedin {
+.profile {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 4px 18px;
   align-items: end;
 }
 
-.linkedin input[type='text'] {
+.profile input[type='text'] {
   height: 40px;
   font-size: 1.02rem;
 }
 
-.linkedin .small {
+.profile .small {
   grid-column: 1 / -1;
 }
 
@@ -603,7 +668,7 @@ details p {
 }
 
 .finding .small a,
-.linkedin .small a {
+.profile .small a {
   text-decoration-color: var(--line);
   text-underline-offset: 4px;
 }
@@ -865,6 +930,7 @@ input[type='text']:focus {
 @media (max-width: 900px) {
   .split,
   .guide,
+  .files,
   .faq {
     grid-template-columns: minmax(0, 1fr);
     gap: 28px;

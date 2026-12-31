@@ -1,7 +1,7 @@
 import type { Copy, Pair } from '../copy/types'
 import { ADDRESS } from '../project'
 import { capitalised, type Format } from '../story/format'
-import type { Story } from '../story/schema'
+import type { LinkedInStory } from '../story/schema'
 import type { Share, Wrapped } from '../wrapped/types'
 import { FIELD_DOTS, SPOTS, TILES, WHEEL, type Card, type Column, type Reel, type Spot, type Tile } from './reel'
 
@@ -10,7 +10,7 @@ const ENOUGH = 3
 const LINE = 34
 const UNITS = [1, 2, 5]
 
-type Scene = { story: Story; copy: Copy['film']; format: Format }
+type Scene = { story: LinkedInStory; copy: Copy['film']; format: Format }
 
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? ''
 
@@ -141,7 +141,7 @@ const summaryOf = ({ story, copy, format }: Scene): Tile[] => {
   return tiles.filter((tile) => !!tile).slice(0, TILES)
 }
 
-export const buildReel = (story: Story, copy: Copy['film'], format: Format): Reel => {
+export const buildReel = (story: LinkedInStory, copy: Copy['film'], format: Format): Reel => {
   const scene: Scene = { story, copy, format }
   const { wrapped, person } = story
   const { year, days, span, record, totals, week } = wrapped

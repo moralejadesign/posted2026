@@ -3,9 +3,11 @@ import satori from 'satori'
 import { idFrom } from '../server/http.js'
 import { readPhoto, readStory } from '../server/stories.js'
 import { COPY } from '../src/copy/index.js'
+import { metaFor } from '../src/copy/spoken.js'
 import { createFormat } from '../src/story/format.js'
 import type { Story } from '../src/story/schema.js'
 import type { Wrapped } from '../src/wrapped/types.js'
+import type { XYear } from '../src/x/types.js'
 
 type Style = Record<string, string | number>
 type Node = { type: string; props: { style?: Style; src?: string; width?: number; height?: number; children?: (Node | string)[] | string } }
@@ -17,6 +19,8 @@ const BONE = '#ECE9E1'
 const ACCENT = '#3454FF'
 const RING = 600
 const FACE = 236
+const SPARK = ['#62F3E4', '#6BFF8C', '#FFE668', '#FFA14A', '#FF6BCB', '#9A7BFF', '#6C9BFF', '#FF6F6F', '#FFFFFF']
+const ORBIT = { x: 300, y: 396, radius: 270, tilt: 0.42, roll: -0.17, best: (300 / 180) * Math.PI, tallest: 40, step: 6.6 }
 const DRAWABLE = /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}+]+$/u
 
 const box = (style: Style, ...children: (Node | string)[]): Node => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } })
@@ -36,30 +40,54 @@ const ring = ({ days, record, span }: Wrapped): string => {
     return `<path d="M${at(inner)}L${at(outer)}" stroke="${best ? ACCENT : BONE}" stroke-width="${best ? 6 : 1.6}" opacity="${seen ? 1 : 0.28}"/>`
   }
   const ordered = days.map((value, index) => ({ value, index })).sort((one, other) => Number(one.index === record.index) - Number(other.index === record.index))
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${RING}" height="${RING}">${ordered.map(({ value, index }) => spoke(value, index)).join('')}</svg>`
-  return `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`
+  return image(ordered.map(({ value, index }) => spoke(value, index)).join(''))
+}
+
+const image = (shapes: string) => `data:image/svg+xml;base64,${Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${RING}" height="${RING}">${shapes}</svg>`).toString('base64')}`
+
+const orbit = ({ days, record }: XYear): string => {
+  const most = Math.max(...days)
+  const column = (value: number, day: number) => {
+    const angle = ORBIT.best + ((day - record.index) / days.length) * Math.PI * 2
+    const [across, down] = [Math.cos(angle) * ORBIT.radius, Math.sin(angle) * ORBIT.radius * ORBIT.tilt]
+    const x = ORBIT.x + across * Math.cos(ORBIT.roll) - down * Math.sin(ORBIT.roll)
+    const y = ORBIT.y + across * Math.sin(ORBIT.roll) + down * Math.cos(ORBIT.roll)
+    const best = day === record.index
+    return Array.from({ length: Math.max(1, Math.round((value / most) * ORBIT.tallest)) }, (_, floor) => {
+      const fill = best ? SPARK[(floor * 5) % SPARK.length] : '#F5F5F3'
+      return `<circle cx="${x.toFixed(1)}" cy="${(y - floor * ORBIT.step).toFixed(1)}" r="${best ? 3 : 1.7}" fill="${fill}" opacity="${best ? 1 : (0.55 + 0.3 * Math.sin(angle)).toFixed(2)}"/>`
+    }).join('')
+  }
+  return image(days.map(column).join(''))
 }
 
 const fitted = (text: string, size: number, room: number) => Math.min(size, room / (Array.from(text).length * 0.56))
 
-const card = ({ person, locale, region, wrapped }: Story, photo: string | null): Node => {
+const card = (story: Story, photo: string | null): Node => {
+  const { person, locale, region } = story
   const copy = COPY[locale]
+  const meta = metaFor(copy, story.network)
   const format = createFormat(region)
-  const { totals, followers, year } = wrapped
-  const impressions = format.count(totals.impressions)
-  const name = DRAWABLE.test(person.name) ? person.name : ''
-  const side = followers.gained > 0 ? `+${format.count(followers.gained)} ${copy.film.newFollowers(followers.gained).join(' ')}` : totals.reached > 0 ? `${format.count(totals.reached)} ${copy.film.reached(totals.reached)}` : ''
+  const { year } = story.wrapped
+  const { film } = copy
+  const figures = story.network === 'x' ? { impressions: story.wrapped.impressions, gained: story.wrapped.followers, reached: 0 } : { impressions: story.wrapped.totals.impressions, gained: story.wrapped.followers.gained, reached: story.wrapped.totals.reached }
+  const { impressions, gained, reached } = figures
+  const amount = format.count(impressions)
+  const handle = story.network === 'x' && story.wrapped.handle ? `@${story.wrapped.handle}` : ''
+  const name = DRAWABLE.test(person.name) ? person.name : handle
+  const look = story.network === 'x' ? { back: '#000000', side: '#F5F5F3', face: 176, drop: 66, rings: orbit(story.wrapped) } : { back: INK, side: '#7F93FF', face: FACE, drop: 0, rings: ring(story.wrapped) }
+  const side = gained > 0 ? `+${format.count(gained)} ${film.newFollowers(gained).join(' ')}` : reached > 0 ? `${format.count(reached)} ${film.reached(reached)}` : ''
   const face = photo
-    ? picture(photo, FACE, { borderRadius: FACE })
-    : box({ width: FACE, height: FACE, borderRadius: FACE, backgroundColor: BONE, alignItems: 'center', justifyContent: 'center' }, line((Array.from(name)[0] ?? 'in').toLocaleUpperCase(), 110, INK))
+    ? picture(photo, look.face, { borderRadius: look.face })
+    : box({ width: look.face, height: look.face, borderRadius: look.face, backgroundColor: BONE, alignItems: 'center', justifyContent: 'center' }, line((Array.from(name.replace('@', ''))[0] ?? 'in').toLocaleUpperCase(), look.face * 0.47, INK))
   return box(
-    { width: WIDTH, height: HEIGHT, backgroundColor: INK, position: 'relative', fontFamily: 'Geist' },
-    box({ position: 'absolute', left: WIDTH - RING - 18, top: (HEIGHT - RING) / 2, width: RING, height: RING }, picture(ring(wrapped), RING)),
-    box({ position: 'absolute', left: WIDTH - RING / 2 - 18 - FACE / 2, top: (HEIGHT - FACE) / 2 }, face),
+    { width: WIDTH, height: HEIGHT, backgroundColor: look.back, position: 'relative', fontFamily: 'Geist' },
+    box({ position: 'absolute', left: WIDTH - RING - 18, top: (HEIGHT - RING) / 2, width: RING, height: RING }, picture(look.rings, RING)),
+    box({ position: 'absolute', left: WIDTH - RING / 2 - 18 - look.face / 2, top: (HEIGHT - look.face) / 2 + look.drop }, face),
     box(
       { position: 'absolute', left: 60, top: 56, bottom: 56, width: 560, flexDirection: 'column', justifyContent: 'space-between' },
-      box({ flexDirection: 'column', gap: 8 }, line(name || copy.meta.card(year), fitted(name || copy.meta.card(year), 56, 540)), ...(name ? [line(copy.meta.card(year), 34, 'rgba(236,233,225,0.62)', 500, -0.02)] : [])),
-      box({ flexDirection: 'column', gap: 10 }, line(impressions, fitted(impressions, 132, 600), BONE, 600, -0.06), line(copy.film.impressions(totals.impressions), 38, BONE, 500, -0.02), ...(side ? [line(side, 38, '#7F93FF', 500, -0.02)] : [])),
+      box({ flexDirection: 'column', gap: 8 }, line(name || meta.card(year), fitted(name || meta.card(year), 56, 540)), ...(name ? [line(meta.card(year), 34, 'rgba(236,233,225,0.62)', 500, -0.02)] : [])),
+      box({ flexDirection: 'column', gap: 10 }, line(amount, fitted(amount, 132, 600), BONE, 600, -0.06), line(film.impressions(impressions), 38, BONE, 500, -0.02), ...(side ? [line(side, 38, look.side, 500, -0.02)] : [])),
     ),
   )
 }

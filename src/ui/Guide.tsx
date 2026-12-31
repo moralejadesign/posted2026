@@ -3,13 +3,17 @@ import type { Copy } from '../copy/types'
 import type { Problem } from '../export/analytics'
 import { ANALYTICS } from '../project'
 import type { Locale } from '../story/locale'
+import type { Network } from '../story/schema'
 import { AT } from '../guide/paint'
 import { Anchor, Button } from './Button'
+import { Choice, type Chosen } from './Choice'
 import { canFloat, copyText, useCalm, usePhone } from './env'
 
-type Props = { locale: Locale; ui: Copy['ui']; problem: Problem | null; reading: boolean; onPick: () => void }
+type Props = Chosen & { locale: Locale; ui: Copy['ui']; problem: Problem | null; reading: boolean; onPick: () => void }
 
 type Screen = Pick<Props, 'locale' | 'ui'> & { video: React.RefObject<HTMLVideoElement | null>; onStep: (step: number) => void }
+
+export const homeOf = (network: Network) => `${location.origin}/${network === 'x' ? '?network=x' : ''}`
 
 const stepAt = (seconds: number) => (seconds < AT.second ? 0 : seconds < AT.third ? 1 : 2)
 
@@ -36,10 +40,10 @@ const Tutorial = ({ locale, ui, video, onStep }: Screen) => {
   )
 }
 
-const Phone = ({ ui }: Pick<Props, 'ui'>) => {
+export const Phone = ({ ui, network }: Pick<Props, 'ui' | 'network'>) => {
   const [sent, setSent] = useState(false)
   const send = async () => {
-    const url = `${location.origin}/`
+    const url = homeOf(network)
     if (navigator.share) return navigator.share({ url }).catch(() => undefined)
     if (await copyText(url)) setSent(true)
   }
@@ -53,7 +57,15 @@ const Phone = ({ ui }: Pick<Props, 'ui'>) => {
   )
 }
 
-export const Guide = ({ locale, ui, problem, reading, onPick }: Props) => {
+export const Trouble = ({ ui, problem }: Pick<Props, 'ui' | 'problem'>) =>
+  problem && (
+    <div className="problem" role="alert">
+      <strong>{ui.problems[problem].title}</strong>
+      <p>{ui.problems[problem].fix}</p>
+    </div>
+  )
+
+export const Guide = ({ locale, ui, problem, reading, onPick, ...chosen }: Props) => {
   const { guide } = ui
   const phone = usePhone()
   const video = useRef<HTMLVideoElement>(null)
@@ -93,17 +105,13 @@ export const Guide = ({ locale, ui, problem, reading, onPick }: Props) => {
         <Tutorial locale={locale} ui={ui} video={video} onStep={setShown} />
       </div>
       <div className="side">
+        <Choice {...chosen} label={ui.choose} />
         <h1>{guide.title}</h1>
-        {phone && <Phone ui={ui} />}
-        {problem && (
-          <div className="problem" role="alert">
-            <strong>{ui.problems[problem].title}</strong>
-            <p>{ui.problems[problem].fix}</p>
-          </div>
-        )}
+        {phone && <Phone ui={ui} network="linkedin" />}
+        <Trouble ui={ui} problem={problem} />
         <div className="open">
           <p className="lead">{back ? guide.waiting : floats && !phone ? guide.intro : guide.plain}</p>
-          <Anchor quiet={back || phone} href={ANALYTICS} target="_blank" rel="noopener noreferrer" onClick={open}>
+          <Anchor quiet={back || phone} href={ANALYTICS.linkedin} target="_blank" rel="noopener noreferrer" onClick={open}>
             {opened ? guide.again : guide.open}
           </Anchor>
         </div>

@@ -33,7 +33,7 @@ const toGray = (ctx: CanvasRenderingContext2D) => {
   ctx.putImageData(picture, 0, 0)
 }
 
-export const cropPhoto = (source: Source, crop: Crop): string => {
+export const cropPhoto = (source: Source, crop: Crop, color: boolean): string => {
   const canvas = Object.assign(document.createElement('canvas'), { width: SIDE, height: SIDE })
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) throw new Error('No 2d context')
@@ -42,7 +42,7 @@ export const cropPhoto = (source: Source, crop: Crop): string => {
   ctx.fillRect(0, 0, SIDE, SIDE)
   ctx.imageSmoothingQuality = 'high'
   ctx.drawImage(source.image, x * source.width - side / 2, y * source.height - side / 2, side, side, 0, 0, SIDE, SIDE)
-  toGray(ctx)
+  if (!color) toGray(ctx)
   for (const quality of QUALITIES) {
     const url = canvas.toDataURL('image/jpeg', quality)
     if (url.length * 0.75 < LARGEST) return url

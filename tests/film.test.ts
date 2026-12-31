@@ -6,13 +6,13 @@ import { crosses, overlaps, placeLabel } from '../src/film/place'
 import { FIELD_DOTS, WHEEL } from '../src/film/reel'
 import { createFormat } from '../src/story/format'
 import { localeFrom, LOCALES, regionFrom } from '../src/story/locale'
-import { parseStory, type Story } from '../src/story/schema'
+import { parseStory, type LinkedInStory } from '../src/story/schema'
 import { buildWrapped, coverage, titleOf } from '../src/wrapped/insights'
 import { american, european, FILE, serial, sheetsOf, type Options } from './fixtures'
 
 const wrap = (options?: Options, file = FILE) => buildWrapped(parseSheets(sheetsOf(options), file))
 
-const storyOf = (options?: Options, person = { name: 'Ana Ruiz', headline: '' }): Story => ({ version: 1, locale: 'es', region: 'es', person, wrapped: wrap(options) })
+const storyOf = (options?: Options, person = { name: 'Ana Ruiz', headline: '' }): LinkedInStory => ({ version: 1, network: 'linkedin', locale: 'es', region: 'es', person, wrapped: wrap(options) })
 
 const reelOf = (options?: Options, locale: (typeof LOCALES)[number] = 'es') => buildReel(storyOf(options), COPY[locale].film, createFormat(locale === 'en' ? 'en-US' : locale))
 

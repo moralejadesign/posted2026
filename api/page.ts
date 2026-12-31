@@ -1,6 +1,7 @@
 import { idFrom } from '../server/http.js'
 import { readStory, type Stored } from '../server/stories.js'
 import { COPY } from '../src/copy/index.js'
+import { metaFor } from '../src/copy/spoken.js'
 import { NAME } from '../src/project.js'
 
 const ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
@@ -11,7 +12,7 @@ const withContent = (html: string, selector: string, value: string) =>
   html.replace(new RegExp(`(<meta (?:property|name)="${selector}" content=")[^"]*(")`), (_, before: string, after: string) => `${before}${escaped(value)}${after}`)
 
 const personalised = (html: string, origin: string, id: string, { story, version }: Stored): string => {
-  const { meta } = COPY[story.locale]
+  const meta = metaFor(COPY[story.locale], story.network)
   const title = meta.title(story.person.name, story.wrapped.year)
   const image = `${origin}/api/og?id=${id}&v=${version}`
   const tags: [string, string][] = [

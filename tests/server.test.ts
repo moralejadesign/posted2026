@@ -54,7 +54,7 @@ describe('links', () => {
 
 describe('figures', () => {
   const story = parseStory(sample)
-  if (!story) throw new Error('Invalid sample')
+  if (story?.network !== 'linkedin') throw new Error('Invalid sample')
   const figures = figuresOf(story)
 
   it('never carries who you are or what you wrote', () => {

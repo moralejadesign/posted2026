@@ -4,17 +4,18 @@ import { paintFilm, POSTER, type Film } from '../film/film'
 import { contextOf, S } from '../film/pen'
 import { DURATION, FPS } from '../film/time'
 import { SOUNDTRACK } from '../project'
+import type { Network } from '../story/schema'
 import { useCalm } from './env'
 import { Icon } from './icons'
 
-type Props = { film: Film | null; ui: Copy['ui']; label: string; hold?: number | null; clock?: RefObject<number> }
+type Props = { network: Network; film: Film | null; ui: Copy['ui']; label: string; hold?: number | null; clock?: RefObject<number> }
 
 const DRIFT = 5
 const LONGEST_STEP = 100
 
-export const Player = ({ film, ui, label, hold = null, clock }: Props) => {
+export const Player = ({ network, film, ui, label, hold = null, clock }: Props) => {
   const calm = useCalm()
-  const own = useRef(calm ? POSTER : 0)
+  const own = useRef(calm ? POSTER[network] : 0)
   const time = clock ?? own
   const canvas = useRef<HTMLCanvasElement>(null)
   const audio = useRef<HTMLAudioElement>(null)
@@ -109,7 +110,7 @@ export const Player = ({ film, ui, label, hold = null, clock }: Props) => {
           <span>{sound ? ui.mute : ui.sound}</span>
         </button>
       </div>
-      <audio ref={audio} src={SOUNDTRACK} preload="metadata" />
+      <audio ref={audio} src={SOUNDTRACK[network]} preload="metadata" />
     </figure>
   )
 }

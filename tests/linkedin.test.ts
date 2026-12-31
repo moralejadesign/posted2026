@@ -30,7 +30,7 @@ describe('profile links', () => {
 describe('sample', () => {
   it('is a valid fictional story in every language', () => {
     for (const locale of LOCALES) {
-      const story = sampleStory(locale, locale === 'en' ? 'en-US' : locale === 'pt' ? 'pt-BR' : 'es')
+      const story = sampleStory('linkedin', locale, locale === 'en' ? 'en-US' : locale === 'pt' ? 'pt-BR' : 'es')
       expect(story?.person.name).toBe('Alejandra Morales')
       expect(parseStory(story)).toEqual(story)
       expect(new Set(story?.wrapped.posts.map(({ title }) => title)).size).toBe(5)

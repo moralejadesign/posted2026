@@ -1,4 +1,5 @@
-import type { Film } from './film'
+import { paintDotsSummary } from './dots/summary'
+import type { Film, LinesFilm } from './film'
 import { ACCENT, BONE, C, INK, S, blend, clipped, fit, handles, text, widthOf, type Ctx, type Style } from './pen'
 import type { Reel, Tile } from './reel'
 import { balanced } from './scenes/data'
@@ -105,7 +106,7 @@ const invitation = (ctx: Ctx, { invite }: Reel) => {
   handles(ctx, x, y, width, height)
 }
 
-export const paintSummary = (ctx: Ctx, { reel, portrait: face }: Film, pixel: number) => {
+const paintTiles = (ctx: Ctx, { reel, portrait: face }: LinesFilm, pixel: number) => {
   ctx.setTransform(pixel, 0, 0, pixel, 0, 0)
   fill(ctx, INK, 0, 0, SUMMARY.width, SUMMARY.height)
   days(ctx, reel)
@@ -130,3 +131,5 @@ export const paintSummary = (ctx: Ctx, { reel, portrait: face }: Film, pixel: nu
     tile(ctx, one, column * C, TOP + BAND + row * height, alone ? S : C, height, (column + row) % 2 === 0)
   })
 }
+
+export const paintSummary = (ctx: Ctx, film: Film, pixel: number) => (film.network === 'x' ? paintDotsSummary(ctx, film, pixel) : paintTiles(ctx, film, pixel))

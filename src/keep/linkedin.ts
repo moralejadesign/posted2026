@@ -1,8 +1,7 @@
+import { photoFrom } from './unavatar.js'
+
 const PROFILE = /(?:^|[/.])linkedin\.com\/(?:mwlite\/)?in\/([^/?#\s]+)/i
 const HANDLE = /^[\p{L}\p{N}][\p{L}\p{M}\p{N}-]{2,99}$/u
-const PHOTOS = 'https://unavatar.io/linkedin/'
-const TIMEOUT = 12_000
-const LARGEST = 5_000_000
 
 const decoded = (text: string) => {
   try {
@@ -24,13 +23,4 @@ export const nameFrom = (handle: string): string => {
   return words.length < 2 ? '' : words.map((word) => word.charAt(0).toLocaleUpperCase() + word.slice(1)).join(' ')
 }
 
-export const linkedinPhoto = async (handle: string, signal: AbortSignal): Promise<Blob> => {
-  const response = await fetch(`${PHOTOS}${encodeURIComponent(handle)}?fallback=false`, {
-    signal: AbortSignal.any([signal, AbortSignal.timeout(TIMEOUT)]),
-    credentials: 'omit',
-    referrerPolicy: 'no-referrer',
-  })
-  const photo = response.ok ? await response.blob() : null
-  if (!photo || !photo.type.startsWith('image/') || photo.size > LARGEST) throw new Error(`No photo: ${response.status}`)
-  return photo
-}
+export const linkedinPhoto = (handle: string, signal: AbortSignal) => photoFrom('linkedin', handle, signal)

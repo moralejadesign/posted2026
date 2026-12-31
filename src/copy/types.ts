@@ -1,7 +1,11 @@
 import type { Problem } from '../export/analytics.js'
 import type { ArchetypeId } from '../wrapped/types.js'
+import type { XProblem } from '../x/read.js'
+import type { Reactions } from '../x/types.js'
 
 export type Pair = [string, string]
+export type Words = { title: string; fix: string }
+export type ProfileWords = { label: string; example: string; get: string; getting: string; finding: string; note: string; bad: string; failed: string }
 
 export type Copy = {
   film: {
@@ -32,8 +36,23 @@ export type Copy = {
     magnet: (from: string, to: string) => string
     cities: Record<string, string>
   }
+  dots: {
+    title: (year: number) => Pair
+    figures: string
+    column: (unit: string) => string
+    likes: (count: number) => string
+    reposts: (count: number) => string
+    written: (count: number) => string
+    favourite: string
+    posts: (count: string, unit: string) => string
+    hour: (hour: number) => string
+    reactions: (count: string) => string
+    kinds: Record<keyof Reactions, string>
+    made: (count: string) => string
+  }
   meta: { title: (name: string, year: number) => string; description: string; card: (year: number) => string }
   ui: {
+    choose: string
     headline: string
     lead: string
     start: string
@@ -61,7 +80,7 @@ export type Copy = {
       captions: { range: string; days: string; week: string; export: string; file: string; here: string }
     }
     phone: { title: string; body: string; send: string; sent: string; app: string; file: string }
-    problems: Record<Problem | 'photo', { title: string; fix: string }>
+    problems: Record<Problem | 'photo', Words>
     retry: string
     back: string
     mine: string
@@ -74,7 +93,7 @@ export type Copy = {
       photo: string
       changePhoto: string
       photoSmall: string
-      linkedin: { label: string; example: string; get: string; getting: string; finding: string; note: string; bad: string; failed: string }
+      profile: ProfileWords
       zoom: string
       download: string
       making: (percent: number) => string
@@ -113,5 +132,32 @@ export type Copy = {
     by: string
     star: string
     independent: string
+  }
+  x: {
+    meta: Copy['meta']
+    headline: string
+    paid: string
+    guide: {
+      title: string
+      plain: string
+      waiting: string
+      steps: [Pair, Pair, Pair]
+      open: string
+      again: string
+      files: Record<'overview' | 'content', string>
+      here: string
+      missing: string
+      choose: string
+      rest: string
+      drop: string
+    }
+    phone: { body: string }
+    problems: Record<XProblem, Words>
+    short: (days: number) => string
+    studio: { profile: ProfileWords; post: string; postText: (year: number) => string }
+    consent: string
+    visitor: string
+    haveFile: string
+    faq: Copy['ui']['faq']['items']
   }
 }

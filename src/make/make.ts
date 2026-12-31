@@ -18,7 +18,7 @@ const inWorker = async (film: Film, soundtrack: Blob, tell: Progress, signal: Ab
         if (data.type === 'done') resolve(data.video)
         if (data.type === 'failed') reject(data.unsupported ? new Unsupported() : new WorkerFailed())
       }
-      worker.postMessage({ reel: film.reel, face, soundtrack } satisfies Order, [face])
+      worker.postMessage({ network: film.network, reel: film.reel, face, soundtrack } satisfies Order, [face])
     })
   } finally {
     worker.terminate()
@@ -26,7 +26,7 @@ const inWorker = async (film: Film, soundtrack: Blob, tell: Progress, signal: Ab
 }
 
 export const makeVideo = async (film: Film, tell: Progress, signal: AbortSignal): Promise<Blob> => {
-  const response = await fetch(SOUNDTRACK, { signal })
+  const response = await fetch(SOUNDTRACK[film.network], { signal })
   if (!response.ok) throw new Error('Soundtrack unavailable')
   const soundtrack = await response.blob()
   const video = await inWorker(film, soundtrack, tell, signal).catch((error: unknown) => {
