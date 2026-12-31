@@ -1,7 +1,10 @@
 import { FIELD_DOTS, type Card, type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, baseline, blend, clipped, contextOf, disc, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, surface, text, widthOf, within, type Ctx, type Surface } from '../pen'
+import {
+  ACCENT, BONE, C, INK, S, baseline, blend, clipped, contextOf, disc, dot, fit, fitAll, frame, glyphs, graphemes, ground, handles, letters, odometer, rise, surface, text,
+  widthOf, within, type Ctx, type Surface,
+} from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, INOUT, LIFT, LINEAR, POP, RUSH, SETTLE, SNAP, b, go, kick, lerp, ticks } from '../time'
+import { BEAT, CUT, IN, INOUT, LIFT, LINEAR, POP, RUSH, SETTLE, SNAP, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -450,3 +453,24 @@ export const wheel = (ctx: Ctx, t: number, reel: Reel, pixel: number) => {
       tilted(ctx, image, below ? top : top + CARD.height, below, along(TILTS, at), index === 0 ? ACCENT : BONE, shade, pixel)
     })
 }
+
+export const outro = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.outro)
+  ground(ctx, INK)
+  const size = fit(reel.name, { size: 100, weight: 600 }, 960)
+  letters(ctx, t, reel.name, { size, weight: 600, x: C, y: 96 + (100 - size) / 2, align: 'center', color: BONE, at: start + 8, step: Math.min(1.6, 40 / Math.max(1, reel.name.length)) })
+  rise(ctx, t, { lines: reel.lines, size: fitAll(reel.lines, { size: 46 }, 940), x: C, y: 808, align: 'center', line: 1.16, color: BONE, at: start + BEAT, gap: 6 })
+  const at = start + b(3)
+  if (t < at) return
+  const title = graphemes(reel.title)
+  const shown = title.slice(0, Math.min(title.length, Math.floor(((t - at) / BEAT) * (title.length - 1)) + 1)).join('')
+  const style = { size: 38, track: -0.02 }
+  const [width, height] = [widthOf(shown, style) + 40, 63]
+  const [x, y] = [C - width / 2, S - 58 - height]
+  ctx.fillStyle = ACCENT
+  ctx.fillRect(x, y, width, height)
+  frame(ctx, x, y, width, height)
+  text(ctx, shown, { ...style, x: x + 20, y: y + 11, color: BONE })
+  handles(ctx, x, y, width, height, ACCENT)
+}
+
