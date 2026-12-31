@@ -1,0 +1,124 @@
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import type { Copy } from '../copy/types'
+import { handleFrom, linkedinPhoto } from '../keep/linkedin'
+import { cropPhoto, MOST_ZOOM, settle, type Crop, type Source } from '../keep/photo'
+import { pickPhoto } from './bring'
+
+type Props = { handle: string | null; photo: string | null; source: Source | null; crop: Crop; ui: Copy['ui']; failed: boolean; onFile: (file: Blob) => void; onHandle: (handle: string) => void; onCrop: (crop: Crop, photo: string) => void; onHold: (held: boolean) => void }
+
+const SMALL = 320
+
+type Asking = 'idle' | 'getting' | 'bad' | 'failed'
+
+const FromLinkedIn = ({ handle: known, ui: { studio: { linkedin } }, onFile, onHandle }: Pick<Props, 'handle' | 'ui' | 'onFile' | 'onHandle'>) => {
+  const [asking, setAsking] = useState<Asking>('idle')
+  const job = useRef<AbortController | null>(null)
+  useEffect(() => () => job.current?.abort(), [])
+
+  const ask = async (text: string) => {
+    const handle = handleFrom(text)
+    if (!handle) return setAsking(text.trim() ? 'bad' : 'idle')
+    job.current?.abort()
+    const mine = new AbortController()
+    job.current = mine
+    setAsking('getting')
+    try {
+      const photo = await linkedinPhoto(handle, mine.signal)
+      if (mine.signal.aborted) return
+      setAsking('idle')
+      onHandle(handle)
+      onFile(photo)
+    } catch {
+      if (!mine.signal.aborted) setAsking('failed')
+    }
+  }
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void ask(String(new FormData(event.currentTarget).get('profile') ?? ''))
+  }
+
+  return (
+    <form className="linkedin" onSubmit={submit}>
+      <label>
+        <span>{linkedin.label}</span>
+        <input
+          type="text"
+          name="profile"
+          inputMode="url"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder={linkedin.example}
+          defaultValue={known ? `linkedin.com/in/${known}` : ''}
+          onPaste={(event) => {
+            const text = event.clipboardData.getData('text')
+            if (handleFrom(text)) void ask(text)
+          }}
+        />
+      </label>
+      <button type="submit" className="text" disabled={asking === 'getting'}>{asking === 'getting' ? linkedin.getting : linkedin.get}</button>
+      <p className="small" role="status">
+        {asking === 'bad' || asking === 'failed' ? linkedin[asking] : <a href="https://unavatar.io" target="_blank" rel="noopener noreferrer">{linkedin.note}</a>}
+      </p>
+    </form>
+  )
+}
+
+export const Photo = ({ handle, photo, source, crop, ui, failed, onFile, onHandle, onCrop, onHold }: Props) => {
+  const { studio, problems } = ui
+  const grip = useRef<{ x: number; y: number; crop: Crop } | null>(null)
+  const [dragging, setDragging] = useState(false)
+
+  const change = (next: Crop) => source && onCrop(settle(source, next), cropPhoto(source, next))
+  const choose = async () => {
+    const file = await pickPhoto()
+    if (file) onFile(file)
+  }
+
+  const grab = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!source) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    grip.current = { x: event.clientX, y: event.clientY, crop }
+    onHold(true)
+  }
+  const drag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!source || !grip.current) return
+    const { x, y, crop: from } = grip.current
+    const { side } = settle(source, from)
+    const scale = side / event.currentTarget.clientWidth
+    if (Math.hypot(event.clientX - x, event.clientY - y) > 4) setDragging(true)
+    change({ ...from, x: from.x - ((event.clientX - x) * scale) / source.width, y: from.y - ((event.clientY - y) * scale) / source.height })
+  }
+  const release = () => {
+    grip.current = null
+    onHold(false)
+  }
+
+  return (
+    <div className="photo">
+      <button
+        type="button"
+        className="face"
+        data-movable={source !== null}
+        aria-label={photo ? studio.changePhoto : studio.photo}
+        onPointerDown={grab}
+        onPointerMove={drag}
+        onPointerUp={release}
+        onPointerCancel={release}
+        onClick={() => (dragging ? setDragging(false) : void choose())}
+      >
+        {photo ? <img src={photo} alt="" draggable={false} /> : <span aria-hidden="true">+</span>}
+      </button>
+      <div>
+        <button type="button" className="text" onClick={() => void choose()}>{photo ? studio.changePhoto : studio.photo}</button>
+        {source && (
+          <input type="range" min={1} max={MOST_ZOOM} step={0.01} value={crop.zoom} style={{ ['--at' as string]: `${((crop.zoom - 1) / (MOST_ZOOM - 1)) * 100}%` }} aria-label={studio.zoom} onChange={(event) => change({ ...crop, zoom: Number(event.target.value) })} />
+        )}
+        {source && Math.min(source.width, source.height) < SMALL && <p className="small">{studio.photoSmall}</p>}
+        {!photo && <FromLinkedIn handle={handle} ui={ui} onFile={onFile} onHandle={onHandle} />}
+        {failed && <p className="small" role="alert">{problems.photo.title}. {problems.photo.fix}</p>}
+      </div>
+    </div>
+  )
+}
