@@ -1,7 +1,7 @@
 import { FIELD_DOTS, type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, glyphs, ground, odometer, rise, widthOf, within, type Ctx } from '../pen'
+import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, text, widthOf, within, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, INOUT, POP, RUSH, b, go, kick, lerp, ticks } from '../time'
+import { CUT, IN, INOUT, LIFT, POP, RUSH, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -214,4 +214,49 @@ export const climb = (ctx: Ctx, t: number, reel: Reel) => {
   odometer(ctx, t, reel.climb.value, { size, track: -0.06, x: 44, y: 56, color: BONE, at: start + 12, length: 100 })
   rise(ctx, t, { lines: [reel.climb.label], size: 44, x: 62, y: 46 + size, color: BONE, at: start + 22 })
   rise(ctx, t, { lines: [reel.climb.foot], size: 44, x: S - 62, y: S - 104, align: 'right', color: BONE, at: start + b(5) })
+}
+
+const COLUMN = S / 3
+
+export const record = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.record)
+  const end = b(CUT.week)
+  const { label, line, columns } = reel.record
+  const looks = [[INK, BONE], [ACCENT, BONE], [BONE, INK]] as const
+  columns.forEach((column, index) => {
+    const [back, front] = looks[index] ?? looks[0]
+    const up = go(t, start - 12 + index * 4, 20, S, 0, LIFT)
+    const wide = index === 2 ? go(t, end - 15, 15, 0, 720, IN) : 0
+    const x = index * COLUMN
+    ctx.fillStyle = back
+    ctx.fillRect(x - wide, up, COLUMN + 0.5 + wide, S)
+    if (!column) return
+    const beat = b(CUT.record + 1 + index)
+    const out = index === 2 ? end - 22 : undefined
+    const size = fit(column.value, { size: 100, weight: 600 }, COLUMN - 50)
+    within(
+      ctx,
+      () => ctx.rect(x, up, COLUMN, S),
+      () => {
+        rise(ctx, t, { lines: column.label, size: fitAll(column.label, { size: 36 }, COLUMN - 56), x: x + 30, y: up + 46, line: 1.12, color: front, at: beat - 4, ...(out ? { out } : {}) })
+        odometer(ctx, t, column.value, { size, track: -0.045, x: x + 26, y: up + S - 48 - size, color: front, at: beat - 8, length: 32, ...(out ? { out } : {}) })
+      },
+    )
+  })
+  const strip = go(t, start + 6, 20, 0, 1, INOUT) * (1 - go(t, end - 24, 12, 0, 1, IN))
+  if (strip > 0) {
+    const [x, y, width, height] = [147, 265, 786, 134]
+    within(
+      ctx,
+      () => ctx.rect(C - (width / 2) * strip, y, width * strip, height),
+      () => {
+        ctx.fillStyle = INK
+        ctx.fillRect(x, y, width, height)
+        frame(ctx, x, y, width, height, 3)
+        const size = fit(label, { size: 92, weight: 600, track: -0.05 }, width - 80)
+        text(ctx, label, { size, weight: 600, track: -0.05, x: C, y: y + (height - 8 - size) / 2, align: 'center', color: BONE })
+      },
+    )
+  }
+  rise(ctx, t, { lines: line, size: fitAll(line, { size: 48 }, COLUMN - 32), x: C, y: 676, align: 'center', line: 1.08, color: BONE, at: b(CUT.record + 4) - 4, out: end - 24 })
 }
