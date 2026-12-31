@@ -1,7 +1,7 @@
 import { type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, blend, fit, fitAll, ground, rise, widthOf, type Ctx } from '../pen'
+import { ACCENT, BONE, C, INK, S, baseline, blend, fit, fitAll, glyphs, ground, rise, widthOf, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, POP, b, go, kick, lerp } from '../time'
+import { CUT, IN, POP, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -84,4 +84,32 @@ export const ring = (ctx: Ctx, t: number, reel: Reel) => {
   rise(ctx, t, { lines: note, size: 36, x: S - 64, y: S - 62 - 43.2 * note.length, line: 1.2, align: 'right', color: BONE, at: start + 16, out })
   rise(ctx, t, { lines: [label], size: layout.size, weight: 600, x: layout.label.x, y: layout.label.y, color: BONE, at: start + b(1.95) + 4, out })
   rise(ctx, t, { lines: [value], size: 40, x: layout.label.x + 2, y: layout.label.y + 74, color: BONE, at: start + b(1.95) + 9, out })
+}
+
+const ROW = 216
+const SPACE = 96
+
+export const total = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.total)
+  const { value, word } = reel.total
+  const style = { size: 236, weight: 600, track: -0.065 }
+  const size = fit(value, style, 990)
+  const wide = widthOf(value, { ...style, size })
+  const wordSize = fit(word, style, 1500)
+  const middle = C - wide / 2
+  const rows = [
+    { text: word, size: wordSize, x: -330, way: -1, step: 46, color: INK },
+    { text: value, size, x: middle, way: 1, step: 7, color: ACCENT },
+    { text: value, size, x: C + 114 - wide - SPACE, way: -1, step: 46, color: INK, stroke: 2.5 },
+    { text: value, size, x: middle, way: -1, step: 7, color: INK },
+    { text: word, size: wordSize, x: -90, way: 1, step: 46, color: INK },
+  ]
+  ground(ctx, BONE)
+  rows.forEach((row, index) => {
+    const box = { ...style, size: row.size, color: row.color, ...(row.stroke ? { stroke: row.stroke } : {}) }
+    const pitch = widthOf(row.text, box) + SPACE
+    const x = row.x + go(t, start - 6 + Math.abs(index - 2) * 3, 44, -1900 * row.way, 0) + (ticks(t, CUT.total) - 2) * row.step * row.way
+    const y = index * ROW + (208 - 236) / 2 + (236 - row.size) / 2 + baseline(row.size)
+    for (let left = x - Math.ceil((x + pitch) / pitch) * pitch; left < S; left += pitch) if (left + pitch > 0) glyphs(ctx, row.text, left, y, box)
+  })
 }
