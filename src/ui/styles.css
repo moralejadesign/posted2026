@@ -342,3 +342,91 @@ input[type='range']::-moz-range-thumb {
   border-radius: 0;
   background: var(--ink);
 }
+
+.guide {
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+}
+
+.guide .stage {
+  width: min(100%, calc((100svh - 190px) * 4 / 3), 960px);
+}
+
+.guide h1 {
+  font-size: clamp(2.1rem, 3.6vw, 3.5rem);
+}
+
+.tutorial {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  background: var(--ink);
+}
+
+.steps {
+  display: grid;
+  gap: 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding-left: 58px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: -5px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 2px solid var(--line);
+  border-radius: 50%;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background 0.3s, border-color 0.3s;
+}
+
+.steps li[data-now='true']::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.steps li > p {
+  color: var(--dim);
+}
+
+.open {
+  display: grid;
+  gap: 14px;
+}
+
+.open + .steps {
+  margin-top: 8px;
+}
+
+.steps + .open {
+  padding-left: 58px;
+}
+
+.problem,
+.notice {
+  padding: 16px 20px;
+  border-left: 4px solid var(--accent);
+  background: rgb(52 84 255 / 0.16);
+}
+
+.phone {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 2px solid var(--line);
+}
