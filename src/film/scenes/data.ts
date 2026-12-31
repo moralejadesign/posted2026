@@ -1,5 +1,5 @@
 import { FIELD_DOTS, type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, text, widthOf, within, type Ctx } from '../pen'
+import { ACCENT, BONE, C, INK, S, baseline, blend, clipped, disc, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, text, widthOf, within, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
 import { CUT, IN, INOUT, LIFT, POP, RUSH, SETTLE, b, go, kick, lerp, ticks } from '../time'
 
@@ -297,4 +297,52 @@ export const week = (ctx: Ctx, t: number, reel: Reel) => {
   }
   if (t > end - 16) within(ctx, () => ctx.arc(C, C, go(t, end - 15, 15, 780, 70, IN), 0, Math.PI * 2), paint)
   else paint()
+}
+
+const SPOTS = [
+  [-28, 262, 'below'], [152, 262, 'below'], [62, 402, 'right'], [196, 402, 'below'], [262, 402, 'below'], [118, 402, 'left'], [-42, 542, 'below'], [21, 396, 'below'],
+] as const
+const ORBITS = [262, 402, 542, 690]
+const FACE = 122
+
+export const orbit = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.orbit)
+  const end = b(CUT.wheel)
+  const zoom = go(t, end - 16, 16, 0, 1, IN)
+  ground(ctx, INK)
+  ctx.lineWidth = 2
+  ORBITS.forEach((radius, index) => {
+    ctx.strokeStyle = blend('bone', 'bone', 0, 0.2 * go(t, start - 4 + index * 4, 20) * (1 - zoom))
+    ctx.beginPath()
+    ctx.arc(C, C, radius * go(t, start - 4 + index * 4, 34, 0.2, 1) * (1 + zoom * 2.4), 0, Math.PI * 2)
+    ctx.stroke()
+  })
+  const { spots, heading } = reel.orbit
+  const largest = Math.max(1e-6, ...spots.map((spot) => spot.weight))
+  const top = Math.min(236, Math.max(190, 52 * Math.sqrt(largest * 100)))
+  spots.forEach((spot, index) => {
+    const [degrees, radius, side] = SPOTS[index] ?? SPOTS[0]
+    const at = start - 4 + index * 2.5
+    if (t < at) return
+    const shown = go(t, at, 38)
+    const angle = ((degrees - (1 - shown) * 150 + ((ticks(t, CUT.orbit) - 3) * 2.4) / Math.sqrt(radius / 262)) * Math.PI) / 180
+    const reach = radius * shown * (1 + zoom * 2.6)
+    const scale = lerp(0.4, 1, shown) * (1 + zoom * 1.6)
+    const across = Math.max(74, top * Math.sqrt(spot.weight / largest))
+    const lead = index === 0
+    ctx.save()
+    ctx.translate(C + Math.cos(angle) * reach, C + Math.sin(angle) * reach)
+    ctx.scale(scale, scale)
+    disc(ctx, 0, 0, across / 2, lead ? ACCENT : BONE)
+    const inside = { size: fit(spot.value, { size: Math.max(30, across * 0.36), weight: 600, track: -0.04 }, across * 0.78), weight: 600, track: -0.04 }
+    text(ctx, spot.value, { ...inside, x: 0, y: -inside.size / 2, align: 'center', color: lead ? BONE : INK })
+    const style = { size: lead ? 48 : 36, track: -0.02 }
+    const name = clipped(spot.name, style, side === 'below' ? 330 : 270)
+    ctx.globalAlpha = go(t, at + 14, 18)
+    const aside = lead ? Math.max(0, FACE + widthOf(name, style) / 2 - (Math.cos(angle) * reach) / scale) : 0
+    if (side === 'below') text(ctx, name, { ...style, x: aside, y: across / 2 + 10, align: 'center', line: 1.1, color: BONE })
+    else text(ctx, name, { ...style, x: (across / 2 + 14) * (side === 'right' ? 1 : -1), y: -style.size * 0.55, align: side === 'right' ? 'left' : 'right', line: 1.1, color: BONE })
+    ctx.restore()
+  })
+  rise(ctx, t, { lines: heading, size: 52, x: 64, y: 60, line: 1.05, color: BONE, at: start + 10, out: end - 18 })
 }
