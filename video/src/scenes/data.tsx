@@ -1,7 +1,7 @@
 import React from 'react'
 import { ACCENT, BONE, C, Canvas, Ground, INK, Rise, S, lerp } from '../kit'
 import { n, person } from '../person'
-import { CUT, IN, POP, b, go, kick, useT } from '../time'
+import { CUT, IN, POP, b, go, kick, ticks, useT } from '../time'
 
 export const Ring = () => {
   const t = useT()
@@ -29,6 +29,36 @@ export const Ring = () => {
       <Rise size={36} right={64} bottom={62} align="right" lh={1.2} at={s + 16} out={end - 18} lines={['Cada línea', `es un día de ${person.year}`]} />
       <Rise size={64} x={318} y={76} weight={600} at={s + b(1.95) + 4} out={end - 18} lines={[person.record.label]} />
       <Rise size={40} x={320} y={150} at={s + b(1.95) + 9} out={end - 18} lines={[`${n(person.record.impressions)} impresiones`]} />
+    </Ground>
+  )
+}
+
+export const Total = () => {
+  const t = useT()
+  const s = b(CUT.total)
+  const num = n(person.impressions)
+  const rows: { text: string; x: number; dir: number; style?: React.CSSProperties }[] = [
+    { text: 'impresiones', x: -330, dir: -1 },
+    { text: num, x: 46, dir: 1, style: { color: ACCENT } },
+    { text: num, x: -430, dir: -1, style: { color: 'transparent', WebkitTextStroke: `2.5px ${INK}` } },
+    { text: num, x: 46, dir: -1 },
+    { text: 'impresiones', x: -90, dir: 1 },
+  ]
+  return (
+    <Ground color={BONE}>
+      {rows.map((r, i) => {
+        const at = s - 6 + Math.abs(i - 2) * 3
+        const far = go(t, at, 44, -1900 * r.dir, 0)
+        const step = i === 0 || i === 2 || i === 4 ? 46 : 7
+        const x = r.x + far + (ticks(t, CUT.total) - 2) * step * r.dir
+        return (
+          <div key={i} style={{ position: 'absolute', left: x, top: i * 216, height: 216, lineHeight: '208px', fontSize: 236, fontWeight: 600, letterSpacing: '-0.065em', whiteSpace: 'nowrap', display: 'flex', gap: 96, ...r.style }}>
+            {[-2, -1, 0, 1, 2].map((k) => (
+              <span key={k} style={k < 0 ? { position: 'absolute', right: `calc(100% + 96px + ${k === -2 ? 'var(--w, 1080px)' : '0px'})` } : undefined}>{r.text}</span>
+            ))}
+          </div>
+        )
+      })}
     </Ground>
   )
 }
