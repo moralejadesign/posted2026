@@ -431,6 +431,16 @@ input[type='range']::-moz-range-thumb {
   border: 2px solid var(--line);
 }
 
+.studio .side {
+  gap: 18px;
+  max-width: 480px;
+}
+
+.studio h1,
+.visitor h1 {
+  font-size: clamp(2.3rem, 4.2vw, 4rem);
+}
+
 .photo {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
