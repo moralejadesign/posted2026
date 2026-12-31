@@ -1,7 +1,8 @@
 import React from 'react'
+import { Easing } from 'remotion'
 import { ACCENT, BONE, C, Canvas, Ground, INK, Odo, Rise, S, Text, lerp } from '../kit'
 import { n, person } from '../person'
-import { CUT, IN, POP, b, go, kick, ticks, useT } from '../time'
+import { CUT, IN, INOUT, POP, b, go, kick, ticks, useT } from '../time'
 
 export const Ring = () => {
   const t = useT()
@@ -102,6 +103,64 @@ export const People = () => {
       <Text size={270} x={48} y={700} weight={600}><Odo value={n(person.reached)} at={s - 4} dur={34} out={end - 16} /></Text>
       <Rise size={42} x={62} bottom={56} at={s + 14} out={end - 18} lines={['personas alcanzadas']} />
       <Rise size={42} right={62} bottom={56} align="right" at={s + 20} out={end - 18} lines={['Cada punto son 100']} />
+    </Ground>
+  )
+}
+
+export const Followers = () => {
+  const t = useT()
+  const s = b(CUT.followers)
+  const end = b(CUT.record)
+  let run = 0
+  const cum = person.gained.map((v) => (run += v))
+  const last = cum.length - 1
+  const total = cum[last]
+  const midDay = last / 2
+  const value = (day: number) => {
+    if (day <= 0) return 0
+    const i = Math.min(last - 1, Math.floor(day))
+    return lerp(cum[i], cum[i + 1], Math.min(1, day - i))
+  }
+  const k = (C - 172) / (total - value(midDay))
+  // La foto recorre el año sobre la línea hasta la mitad; después la línea sigue sola
+  const camera = go(t, s + 6, b(3.8), 0, midDay, INOUT)
+  const head = camera + go(t, s + b(2.9), b(3.9), 0, midDay + 2, Easing.bezier(0.42, 0, 0.72, 1))
+  const px = S / last
+  const dayAt = (x: number) => camera + (x - C) / px
+  const yAt = (x: number) => C - (value(dayAt(x)) - value(camera)) * k
+  const fall = go(t, s - 1, 24, 0, 1, INOUT)
+  const headX = C + (head - camera) * px
+  // En el quiebre la línea se tensa hasta el golpe
+  const tension = go(t, b(24), b(4), 0, 1, IN)
+  return (
+    <Ground color={INK}>
+      <Canvas draw={(c) => {
+        const p = 10
+        const deep = lerp(3400, 430, fall)
+        c.fillStyle = ACCENT
+        if (fall <= 0) c.fillRect(0, 0, S, S)
+        else for (let gx = p / 2; gx < S; gx += p) {
+          const edge = lerp(-60, gx > headX ? S + 60 : yAt(gx), fall)
+          for (let gy = p / 2; gy < S; gy += p) {
+            const depth = gy - edge
+            if (depth < 0) continue
+            const r = 7.4 * (1 - depth / deep)
+            if (r < 0.5) continue
+            c.beginPath(); c.arc(gx, gy, r, 0, 7); c.fill()
+          }
+        }
+        const line = go(t, s + 10, 14, 0, 7) + tension * 26 + kick(t) * 5
+        if (line > 0.1) {
+          c.strokeStyle = BONE; c.lineWidth = line; c.lineJoin = 'round'
+          c.beginPath()
+          for (let x = 0; x <= Math.min(S, headX); x += 3) c.lineTo(x, yAt(x))
+          if (headX < S) c.lineTo(headX, yAt(headX))
+          c.stroke()
+        }
+      }} />
+      <Text size={216} x={44} y={56} weight={600}><Odo value={`+${n(person.followers.gained)}`} at={s + 12} dur={100} /></Text>
+      <Rise size={44} x={62} y={262} at={s + 22} lines={['seguidores nuevos']} />
+      <Rise size={44} right={62} bottom={60} align="right" at={s + b(5)} lines={[`${n(person.followers.total)} en total`]} />
     </Ground>
   )
 }
