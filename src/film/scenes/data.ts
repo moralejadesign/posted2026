@@ -1,7 +1,7 @@
 import { FIELD_DOTS, type Reel } from '../reel'
 import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, glyphs, ground, odometer, rise, widthOf, within, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, POP, b, go, kick, lerp, ticks } from '../time'
+import { CUT, IN, INOUT, POP, RUSH, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -157,4 +157,61 @@ export const field = (ctx: Ctx, t: number, reel: Reel) => {
   }
   if (t < start + 2) within(ctx, () => ctx.arc(C, C, go(t, start - 14, 15, 60, 790, IN), 0, Math.PI * 2), paint)
   else paint()
+}
+
+const TOP = 172
+
+const climbLayout = remembered(({ climb }) => {
+  const { curve } = climb
+  const last = curve.length - 1
+  const value = (day: number) => {
+    if (day <= 0) return curve[0] ?? 0
+    const index = Math.min(last - 1, Math.floor(day))
+    return lerp(curve[index] ?? 0, curve[index + 1] ?? 0, Math.min(1, day - index))
+  }
+  const middle = last / 2
+  const [before, after] = [value(middle) - value(0), value(last) - value(middle)]
+  return { last, middle, value, scale: (C - TOP) / Math.max(after, before * 0.5, 1) }
+})
+
+export const climb = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.climb)
+  const { last, middle, value, scale } = climbLayout(reel)
+  const camera = go(t, start + 6, b(3.8), 0, middle, INOUT)
+  const head = camera + go(t, start + b(2.9), b(3.9), 0, middle + 2, RUSH)
+  const day = S / last
+  const lineAt = (x: number) => C - (value(camera + (x - C) / day) - value(camera)) * scale
+  const fall = go(t, start - 1, 24, 0, 1, INOUT)
+  const headX = C + (head - camera) * day
+  ground(ctx, INK)
+  if (fall <= 0) ground(ctx, ACCENT)
+  else {
+    const pitch = 10
+    const deep = lerp(3400, 430, fall)
+    ctx.fillStyle = ACCENT
+    ctx.beginPath()
+    for (let x = pitch / 2; x < S; x += pitch) {
+      const edge = lerp(-60, x > headX ? S + 60 : lineAt(x), fall)
+      for (let y = Math.max(pitch / 2, Math.ceil((edge - pitch / 2) / pitch) * pitch + pitch / 2); y < S; y += pitch) {
+        const radius = 7.4 * (1 - (y - edge) / deep)
+        if (radius < 0.5) break
+        dot(ctx, x, y, radius)
+      }
+    }
+    ctx.fill()
+  }
+  const thick = go(t, start + 10, 14, 0, 7) + go(t, b(24), b(4), 0, 1, IN) * 26 + kick(t) * 5
+  if (thick > 0.1) {
+    ctx.strokeStyle = BONE
+    ctx.lineWidth = thick
+    ctx.lineJoin = 'round'
+    ctx.beginPath()
+    for (let x = 0; x <= Math.min(S, headX); x += 3) ctx.lineTo(x, lineAt(x))
+    if (headX < S) ctx.lineTo(headX, lineAt(headX))
+    ctx.stroke()
+  }
+  const size = fit(reel.climb.value, { size: 216, weight: 600 }, 760)
+  odometer(ctx, t, reel.climb.value, { size, track: -0.06, x: 44, y: 56, color: BONE, at: start + 12, length: 100 })
+  rise(ctx, t, { lines: [reel.climb.label], size: 44, x: 62, y: 46 + size, color: BONE, at: start + 22 })
+  rise(ctx, t, { lines: [reel.climb.foot], size: 44, x: S - 62, y: S - 104, align: 'right', color: BONE, at: start + b(5) })
 }
