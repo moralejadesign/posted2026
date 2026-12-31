@@ -786,3 +786,83 @@ input[type='text']:focus {
 .side[data-ready='false'] {
   visibility: hidden;
 }
+
+.drop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  pointer-events: none;
+  animation: arrive 0.25s var(--glide);
+}
+
+.drop p {
+  font-size: clamp(4rem, 16vw, 15rem);
+  font-weight: 600;
+  letter-spacing: -0.07em;
+}
+
+@keyframes arrive {
+  from {
+    clip-path: circle(0% at 50% 50%);
+  }
+  to {
+    clip-path: circle(100% at 50% 50%);
+  }
+}
+
+@media (max-width: 900px) {
+  .split,
+  .guide,
+  .faq {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    align-content: start;
+    min-height: 0;
+  }
+
+  .page > header {
+    height: 64px;
+  }
+
+  .stage,
+  .guide .stage {
+    justify-self: center;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .home .stage {
+    order: -1;
+    justify-self: center;
+    width: min(100%, 46svh);
+  }
+
+  .home .caption {
+    display: none;
+  }
+
+  .side,
+  .studio .side {
+    max-width: none;
+  }
+
+  .actions .button {
+    width: 100%;
+  }
+
+  .faq {
+    padding-top: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
