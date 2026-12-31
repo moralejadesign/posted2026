@@ -1,4 +1,4 @@
-import { IN, go } from './time'
+import { IN, OUT, go, lerp } from './time'
 
 export type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Surface = HTMLCanvasElement | OffscreenCanvas
@@ -15,6 +15,7 @@ const ASCENT = 1.005
 const DESCENT = 0.295
 const SAMPLE = 100
 const FALLBACK = 'system-ui, sans-serif'
+const TAU = Math.PI * 2
 
 export type Style = { size: number; weight?: number; track?: number }
 
@@ -167,6 +168,63 @@ export const odometer = (ctx: Ctx, t: number, value: string, { x, y, color, at, 
           glyphs(ctx, shown, cell + (width - widthOf(shown, style)) / 2, top + baseline(size), { ...style, color })
         }
       },
+    )
+  })
+}
+
+export const ground = (ctx: Ctx, color: string) => {
+  ctx.fillStyle = color
+  ctx.fillRect(0, 0, S, S)
+}
+
+export const disc = (ctx: Ctx, x: number, y: number, radius: number, color: string) => {
+  ctx.fillStyle = color
+  ctx.beginPath()
+  ctx.arc(x, y, Math.max(0, radius), 0, TAU)
+  ctx.fill()
+}
+
+export const dot = (ctx: Ctx, x: number, y: number, radius: number) => {
+  ctx.moveTo(x + radius, y)
+  ctx.arc(x, y, radius, 0, TAU)
+}
+
+const HANDLE = 12
+
+export const handles = (ctx: Ctx, x: number, y: number, width: number, height: number, fill = INK) => {
+  for (const [column, row] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) {
+    const [cx, cy] = [column ? x + width - 1 : x + 1, row ? y + height - 1 : y + 1]
+    ctx.fillStyle = BONE
+    ctx.fillRect(cx - HANDLE / 2, cy - HANDLE / 2, HANDLE, HANDLE)
+    ctx.fillStyle = fill
+    ctx.fillRect(cx - HANDLE / 2 + 2, cy - HANDLE / 2 + 2, HANDLE - 4, HANDLE - 4)
+  }
+}
+
+export const frame = (ctx: Ctx, x: number, y: number, width: number, height: number, thickness = 2, color = BONE) => {
+  ctx.strokeStyle = color
+  ctx.lineWidth = thickness
+  ctx.strokeRect(x + thickness / 2, y + thickness / 2, width - thickness, height - thickness)
+}
+
+const CHANNELS = { ink: [10, 10, 11], accent: [52, 84, 255], bone: [236, 233, 225] } as const
+
+export const blend = (from: keyof typeof CHANNELS, to: keyof typeof CHANNELS, amount: number, alpha = 1) =>
+  `rgba(${CHANNELS[from].map((value, index) => Math.round(lerp(value, CHANNELS[to][index] ?? 0, amount))).join(',')},${alpha})`
+
+export const letters = (ctx: Ctx, t: number, value: string, { at, step, ...box }: Box & { at: number; step: number }) => {
+  const { size, weight = 500, track = tracking(size), color } = box
+  const run = measured(value, weight)
+  const left = leftOf(value, box)
+  run.glyphs.forEach((glyph, index) => {
+    const shift = go(t, at + index * step, 32, 125, 0, OUT)
+    if (glyph === ' ' || shift >= 125) return
+    const x = left + ((run.at[index] ?? 0) + index * track) * size
+    const width = widthOf(glyph, { size, weight, track })
+    within(
+      ctx,
+      () => ctx.rect(x - 0.2 * size, box.y - 0.04 * size, width + 0.4 * size, 1.24 * size),
+      () => glyphs(ctx, glyph, x, box.y + (shift * size) / 100 + baseline(size), { size, weight, track, color }),
     )
   })
 }
