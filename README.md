@@ -64,6 +64,10 @@ flowchart LR
 
 One function, `paintFilm`, draws every frame of the preview, the MP4 and the image, so what you see is what you download.
 
+The MP4 adds one thing: its very first frame is a cover with your face, your year and your impressions, so it looks good as a thumbnail before anyone presses play.
+
+<img src="docs/cover.jpg" alt="The cover: a portrait inside a sun of 365 rays, one per day, over the number of impressions" width="320">
+
 | Folder | What it does |
 | :-- | :-- |
 | `src/export` | Opens the `.xlsx`. Sheets are recognised by their content, and the date order is worked out from the daily rows. |

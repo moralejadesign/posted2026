@@ -1,4 +1,5 @@
 import { ALL_FORMATS, BlobSource, BufferTarget, CanvasSource, EncodedAudioPacketSource, EncodedPacketSink, getFirstEncodableVideoCodec, Input, Mp4OutputFormat, Output, Quality, type VideoCodec } from 'mediabunny'
+import { paintCover } from '../film/cover'
 import { paintFilm, type Film } from '../film/film'
 import { contextOf, S, surface, type Surface } from '../film/pen'
 import { DURATION, FPS } from '../film/time'
@@ -66,12 +67,15 @@ export const encodeFilm = async (film: Film, soundtrack: Blob, tell: Progress, s
     for (let frame = 0; frame < DURATION; frame++) {
       signal.throwIfAborted()
       canvasContext.globalAlpha = 1
-      for (let sample = 0; sample < samples; sample++) {
-        paintFilm(momentContext, film, frame + (sample / samples) * SHUTTER, 1)
-        canvasContext.globalAlpha = 1 / (sample + 1)
-        canvasContext.drawImage(moment, 0, 0)
-      }
-      await video.add(frame / FPS, 1 / FPS)
+      // Feeds and galleries often use the first frame as the thumbnail, and the film itself opens on black. The key frame after it leaves no trace of the cover.
+      if (frame === 0) paintCover(canvasContext, film, 1)
+      else
+        for (let sample = 0; sample < samples; sample++) {
+          paintFilm(momentContext, film, frame + (sample / samples) * SHUTTER, 1)
+          canvasContext.globalAlpha = 1 / (sample + 1)
+          canvasContext.drawImage(moment, 0, 0)
+        }
+      await video.add(frame / FPS, 1 / FPS, frame === 1 ? { keyFrame: true } : undefined)
       if (frame % TELL_EVERY === 0) tell(frame / DURATION)
     }
     video.close()
