@@ -1,0 +1,87 @@
+import { type Reel } from '../reel'
+import { ACCENT, BONE, C, INK, S, blend, fit, fitAll, ground, rise, widthOf, type Ctx } from '../pen'
+import { placeLabel, type Rect, type Segment } from '../place'
+import { CUT, IN, POP, b, go, kick, lerp } from '../time'
+
+const remembered = <T>(make: (reel: Reel) => T) => {
+  const made = new WeakMap<Reel, T>()
+  return (reel: Reel): T => {
+    const known = made.get(reel)
+    if (known !== undefined) return known
+    const fresh = make(reel)
+    made.set(reel, fresh)
+    return fresh
+  }
+}
+
+const INNER = 168
+const REACH = 345
+
+const ringLayout = remembered((reel) => {
+  const { ring } = reel
+  const most = Math.max(1, ...ring.days)
+  const angle = (index: number) => (index / ring.days.length) * Math.PI * 2 - Math.PI / 2
+  const reachOf = (value: number) => INNER + 5 + (value / most) * REACH
+  const segment = (index: number): Segment => {
+    const radius = reachOf(ring.days[index] ?? 0)
+    const [cos, sin] = [Math.cos(angle(index)), Math.sin(angle(index))]
+    return { x1: C + cos * INNER, y1: C + sin * INNER, x2: C + cos * radius, y2: C + sin * radius }
+  }
+  const size = fit(ring.label, { size: 64, weight: 600 }, 470)
+  const width = Math.max(widthOf(ring.label, { size, weight: 600 }), widthOf(ring.value, { size: 40 }))
+  const heading = fitAll(ring.heading, { size: 64 }, 480)
+  const main = segment(ring.best)
+  const bars = ring.days.flatMap((value, index) => (index !== ring.best && value > most * 0.25 ? [segment(index)] : []))
+  const taken: Rect[] = [
+    { x: 62, y: S - 58 - heading * 1.02 * ring.heading.length, width: Math.max(...ring.heading.map((line) => widthOf(line, { size: heading }))), height: heading * 1.02 * ring.heading.length },
+    { x: S - 64 - Math.max(...ring.note.map((line) => widthOf(line, { size: 36 }))), y: S - 62 - 43.2 * ring.note.length, width: 400, height: 43.2 * ring.note.length },
+  ]
+  return { most, angle, size, heading, taken, label: placeLabel({ x: main.x2, y: main.y2 }, { width, height: 114 }, taken, main, bars) }
+})
+
+export const ring = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.ring)
+  const end = b(CUT.total)
+  const { days, from, to, best, label, value, heading, note } = reel.ring
+  const layout = ringLayout(reel)
+  const burst = go(t, end - 15, 15, 0, 1, IN)
+  const swing = (1 - go(t, start, b(2.3))) * 0.5
+  const beat = kick(t) * 9
+  ground(ctx, INK)
+  const line = (index: number, amount: number, extra: number) => {
+    const angle = layout.angle(index) - swing
+    const radius = lerp(INNER + (5 + ((days[index] ?? 0) / layout.most) * REACH) * amount + extra, 800, burst)
+    ctx.moveTo(C + Math.cos(angle) * INNER, C + Math.sin(angle) * INNER)
+    ctx.lineTo(C + Math.cos(angle) * radius, C + Math.sin(angle) * radius)
+  }
+  for (const seen of [false, true]) {
+    ctx.strokeStyle = seen ? BONE : blend('ink', 'bone', lerp(0.28, 1, burst))
+    ctx.lineWidth = lerp(2.5, 17, burst)
+    ctx.beginPath()
+    days.forEach((_, index) => {
+      if (index === best || (index >= from && index < to) !== seen) return
+      const amount = go(t, start - 2 + (index / days.length) * b(1.7), 22)
+      if (amount > 0) line(index, amount, beat * amount)
+    })
+    ctx.stroke()
+  }
+  const hit = go(t, start + b(1.95), 22, 0, 1, POP)
+  if (hit > 0) {
+    ctx.strokeStyle = ACCENT
+    ctx.lineWidth = lerp(8, 17, burst)
+    ctx.beginPath()
+    line(best, hit, 0)
+    ctx.stroke()
+  }
+  if (burst > 0.98) ground(ctx, BONE)
+  const out = end - 18
+  for (const [box, at] of [...layout.taken.map((box) => [box, start + 6] as const), [layout.label, start + b(1.95) + 4] as const]) {
+    const shown = go(t, at, 20) * (1 - go(t, out, 8))
+    ctx.fillStyle = INK
+    if (shown > 0) ctx.fillRect(box.x - 10, box.y - 4, (box.width + 20) * shown, box.height + 6)
+  }
+  rise(ctx, t, { lines: heading, size: layout.heading, x: 62, y: S - 58 - layout.heading * 1.02 * heading.length, line: 1.02, color: BONE, at: start + 6, out })
+  rise(ctx, t, { lines: note, size: 36, x: S - 64, y: S - 62 - 43.2 * note.length, line: 1.2, align: 'right', color: BONE, at: start + 16, out })
+  rise(ctx, t, { lines: [label], size: layout.size, weight: 600, x: layout.label.x, y: layout.label.y, color: BONE, at: start + b(1.95) + 4, out })
+  rise(ctx, t, { lines: [value], size: 40, x: layout.label.x + 2, y: layout.label.y + 74, color: BONE, at: start + b(1.95) + 9, out })
+}
