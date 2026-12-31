@@ -772,6 +772,11 @@ input[type='text']:focus {
   gap: 14px;
 }
 
+.summary .button {
+  padding: 0 18px;
+  white-space: nowrap;
+}
+
 .summary h2 {
   font-size: 1.3rem;
   letter-spacing: -0.03em;
