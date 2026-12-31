@@ -200,3 +200,42 @@ export const Week = () => {
     </Ground>
   )
 }
+
+export const Places = () => {
+  const t = useT()
+  const s = b(CUT.places)
+  const end = b(CUT.posts)
+  const spots: [number, number, 'r' | 'l' | 'b'][] = [
+    [-28, 262, 'b'], [152, 262, 'b'], [62, 402, 'r'], [196, 402, 'b'], [262, 402, 'b'], [118, 402, 'l'], [-42, 542, 'b'], [21, 396, 'b'],
+  ]
+  const zoom = go(t, end - 16, 16, 0, 1, IN)
+  const rings = [262, 402, 542, 690]
+  return (
+    <Ground color={INK}>
+      <svg width={S} height={S} style={{ position: 'absolute' }}>
+        {rings.map((r, i) => <circle key={r} cx={C} cy={C} r={r * go(t, s - 4 + i * 4, 34, 0.2, 1) * (1 + zoom * 2.4)} fill="none" stroke={BONE} strokeOpacity={0.2 * go(t, s - 4 + i * 4, 20) * (1 - zoom)} strokeWidth={2} />)}
+      </svg>
+      {person.places.map(([name, share], i) => {
+        const [deg, r, side] = spots[i]
+        const at = s - 4 + i * 2.5
+        const p = go(t, at, 38)
+        if (t < at) return null
+        const step = 2.4 / Math.sqrt(r / 262)
+        const a = ((deg - (1 - p) * 150 + (ticks(t, CUT.places) - 3) * step) * Math.PI) / 180
+        const d = 52 * Math.sqrt(share)
+        const reach = r * p * (1 + zoom * 2.6)
+        const x = C + Math.cos(a) * reach
+        const y = C + Math.sin(a) * reach
+        const label = go(t, at + 14, 18)
+        const pos: React.CSSProperties = side === 'r' ? { left: d + 14, top: '50%', translate: '0 -50%' } : side === 'l' ? { right: d + 14, top: '50%', translate: '0 -50%' } : { top: d + 10, left: '50%', translate: '-50% 0' }
+        return (
+          <div key={name} style={{ position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, scale: String(lerp(0.4, 1, p) * (1 + zoom * 1.6)), borderRadius: '50%', background: i === 0 ? ACCENT : BONE, color: i === 0 ? BONE : INK, display: 'grid', placeItems: 'center', fontSize: Math.max(30, d * 0.36), fontWeight: 600, letterSpacing: '-0.04em' }}>
+            {share}%
+            <span style={{ position: 'absolute', color: BONE, opacity: label, fontSize: i === 0 ? 48 : 36, fontWeight: 500, letterSpacing: '-0.02em', whiteSpace: 'nowrap', lineHeight: 1.1, ...pos }}>{name}</span>
+          </div>
+        )
+      })}
+      <Rise size={52} x={64} y={60} lh={1.05} at={s + 10} out={end - 18} lines={['Desde', 'dónde leen']} />
+    </Ground>
+  )
+}
