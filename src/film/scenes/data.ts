@@ -1,7 +1,7 @@
 import { FIELD_DOTS, type Reel } from '../reel'
 import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, frame, glyphs, ground, odometer, rise, text, widthOf, within, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
-import { CUT, IN, INOUT, LIFT, POP, RUSH, b, go, kick, lerp, ticks } from '../time'
+import { CUT, IN, INOUT, LIFT, POP, RUSH, SETTLE, b, go, kick, lerp, ticks } from '../time'
 
 const remembered = <T>(make: (reel: Reel) => T) => {
   const made = new WeakMap<Reel, T>()
@@ -259,4 +259,42 @@ export const record = (ctx: Ctx, t: number, reel: Reel) => {
     )
   }
   rise(ctx, t, { lines: line, size: fitAll(line, { size: 48 }, COLUMN - 32), x: C, y: 676, align: 'center', line: 1.08, color: BONE, at: b(CUT.record + 4) - 4, out: end - 24 })
+}
+
+const WEEK = 7
+const SHADES = [1, 0.42, 0.26, 0.15, 0] as const
+
+export const week = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.week)
+  const end = b(CUT.orbit)
+  const { days, best, heading, note } = reel.week
+  const roll = go(t, start - 8, b(2) + 8, -17, 0, SETTLE)
+  const landed = go(t, start + b(2), 14)
+  const size = fitAll([...days.map((day) => day.name), ...days.map((day) => day.value)], { size: 92, weight: 600 }, C - 108 - 40)
+  const paint = () => {
+    ground(ctx, BONE)
+    for (let index = Math.round(roll) - 5; index <= Math.round(roll) + 5; index++) {
+      const day = days[(((index + best) % WEEK) + WEEK) % WEEK]
+      const near = Math.abs(index - roll)
+      if (near > 3.6 || !day) continue
+      const step = Math.floor(near)
+      const shade = lerp(SHADES[step] ?? 0, SHADES[step + 1] ?? 0, step === 3 ? (near - 3) / 0.6 : near - step)
+      const y = C - 62 + (index - roll) * 122 + (124 - size) / 2
+      text(ctx, day.name, { size, weight: 600, x: C - 108, y, align: 'right', color: blend('ink', 'ink', 0, shade) })
+      text(ctx, day.value, { size, weight: 600, x: C + 108, y, color: blend('ink', 'accent', index === 0 ? landed : 0, shade) })
+    }
+    for (const [from, solid, to] of [[0, 78, 100], [S, S - 78, S - 100]] as const) {
+      const fade = ctx.createLinearGradient(0, solid, 0, to)
+      fade.addColorStop(0, BONE)
+      fade.addColorStop(1, blend('bone', 'bone', 0, 0))
+      ctx.fillStyle = BONE
+      ctx.fillRect(0, Math.min(from, solid), S, Math.abs(solid - from))
+      ctx.fillStyle = fade
+      ctx.fillRect(0, Math.min(solid, to), S, Math.abs(to - solid))
+    }
+    rise(ctx, t, { lines: [heading], size: 36, x: 62, y: 40, color: INK, at: start + 8 })
+    rise(ctx, t, { lines: [note], size: 36, x: S - 62, y: S - 76, align: 'right', color: INK, at: start + 14 })
+  }
+  if (t > end - 16) within(ctx, () => ctx.arc(C, C, go(t, end - 15, 15, 780, 70, IN), 0, Math.PI * 2), paint)
+  else paint()
 }
