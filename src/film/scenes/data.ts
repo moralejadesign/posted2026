@@ -1,3 +1,4 @@
+import { corner } from '../address'
 import { FIELD_DOTS, type Card, type Reel } from '../reel'
 import {
   ACCENT, BONE, C, INK, S, baseline, blend, clipped, contextOf, disc, dot, fit, fitAll, frame, glyphs, graphemes, ground, handles, letters, odometer, rise, surface, text,
@@ -39,7 +40,7 @@ const ringLayout = remembered((reel) => {
     { x: 62, y: S - 58 - heading * 1.02 * ring.heading.length, width: Math.max(...ring.heading.map((line) => widthOf(line, { size: heading }))), height: heading * 1.02 * ring.heading.length },
     { x: S - 64 - Math.max(...ring.note.map((line) => widthOf(line, { size: 36 }))), y: S - 62 - 43.2 * ring.note.length, width: 400, height: 43.2 * ring.note.length },
   ]
-  return { most, angle, size, heading, taken, label: placeLabel({ x: main.x2, y: main.y2 }, { width, height: 114 }, taken, main, bars) }
+  return { most, angle, size, heading, taken, label: placeLabel({ x: main.x2, y: main.y2 }, { width, height: 114 }, [...taken, corner()], main, bars) }
 })
 
 export const ring = (ctx: Ctx, t: number, reel: Reel) => {
@@ -241,7 +242,7 @@ export const record = (ctx: Ctx, t: number, reel: Reel) => {
       ctx,
       () => ctx.rect(x, up, COLUMN, S),
       () => {
-        rise(ctx, t, { lines: column.label, size: fitAll(column.label, { size: 36 }, COLUMN - 56), x: x + 30, y: up + 46, line: 1.12, color: front, at: beat - 4, ...(out ? { out } : {}) })
+        rise(ctx, t, { lines: column.label, size: fitAll(column.label, { size: 36 }, COLUMN - 56), x: x + 30, y: up + 78, line: 1.12, color: front, at: beat - 4, ...(out ? { out } : {}) })
         odometer(ctx, t, column.value, { size, track: -0.045, x: x + 26, y: up + S - 48 - size, color: front, at: beat - 8, length: 32, ...(out ? { out } : {}) })
       },
     )
@@ -462,15 +463,15 @@ export const outro = (ctx: Ctx, t: number, reel: Reel) => {
   rise(ctx, t, { lines: reel.lines, size: fitAll(reel.lines, { size: 46 }, 940), x: C, y: 808, align: 'center', line: 1.16, color: BONE, at: start + BEAT, gap: 6 })
   const at = start + b(3)
   if (t < at) return
-  const title = graphemes(reel.title)
-  const shown = title.slice(0, Math.min(title.length, Math.floor(((t - at) / BEAT) * (title.length - 1)) + 1)).join('')
-  const style = { size: 38, track: -0.02 }
-  const [width, height] = [widthOf(shown, style) + 40, 63]
-  const [x, y] = [C - width / 2, S - 58 - height]
+  const invite = graphemes(reel.invite)
+  const shown = invite.slice(0, Math.min(invite.length, Math.floor(((t - at) / BEAT) * (invite.length - 1)) + 1)).join('')
+  const style = { size: 46, weight: 600, track: -0.02 }
+  const [width, height] = [widthOf(shown, style) + 44, 76]
+  const [x, y] = [C - width / 2, S - 52 - height]
   ctx.fillStyle = ACCENT
   ctx.fillRect(x, y, width, height)
   frame(ctx, x, y, width, height)
-  text(ctx, shown, { ...style, x: x + 20, y: y + 11, color: BONE })
+  text(ctx, shown, { ...style, x: x + 22, y, line: height / style.size, color: BONE })
   handles(ctx, x, y, width, height, ACCENT)
 }
 

@@ -11,13 +11,13 @@ const PREVIEW = 0.4
 export const Summary = ({ film, name, ui: { studio } }: { film: Film | null; name: string; ui: Copy['ui'] }) => {
   const preview = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
-    if (film && preview.current) paintSummary(contextOf(preview.current), film, location.host, PREVIEW)
+    if (film && preview.current) paintSummary(contextOf(preview.current), film, PREVIEW)
   }, [film])
 
   const download = () => {
     if (!film) return
     const canvas = Object.assign(document.createElement('canvas'), SUMMARY)
-    paintSummary(contextOf(canvas), film, location.host, 1)
+    paintSummary(contextOf(canvas), film, 1)
     keepImage(canvas, name)
   }
 

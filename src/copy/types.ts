@@ -7,6 +7,7 @@ export type Copy = {
   film: {
     you: string
     title: (year: number) => string
+    invite: string
     impressions: (count: number) => string
     reached: (count: number) => string
     engagements: (count: number) => string

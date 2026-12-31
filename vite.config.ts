@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { STORY_ID } from './src/project.ts'
+import { ADDRESS, STORY_ID } from './src/project.ts'
 
 const POLICY = [
   "default-src 'self'",
@@ -22,7 +22,7 @@ const sealed: Plugin = {
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' }],
 }
 
-const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'recap.moraleja.co'}`
+const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? ADDRESS}`
 
 const addressed: Plugin = {
   name: 'addressed',

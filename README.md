@@ -66,6 +66,8 @@ One function, `paintFilm`, draws every frame of the preview, the MP4 and the ima
 
 The MP4 adds one thing: its very first frame is a cover with your face, your year and your impressions, so it looks good as a thumbnail before anyone presses play.
 
+The address of the site stays in the top corner of every scene and closes the film, so whoever sees it can make theirs.
+
 <img src="docs/cover.jpg" alt="The cover: a portrait inside a sun of 365 rays, one per day, over the number of impressions" width="320">
 
 | Folder | What it does |

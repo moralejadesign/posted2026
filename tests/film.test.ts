@@ -108,6 +108,7 @@ describe('a film can always be built', () => {
   it.each(cases)('%s', (_, options) => {
     for (const locale of LOCALES) {
       const reel = reelOf(options, locale)
+      expect(reel.invite).toMatch(/\S: recap\.moraleja\.co$/)
       expect(reel.wheel.cards).toHaveLength(WHEEL)
       expect(reel.wheel.cards[0]).not.toBeNull()
       expect(reel.field.dots).toBeGreaterThan(0)
