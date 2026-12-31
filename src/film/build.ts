@@ -2,7 +2,7 @@ import type { Copy, Pair } from '../copy/types'
 import { capitalised, type Format } from '../story/format'
 import type { Story } from '../story/schema'
 import type { Share, Wrapped } from '../wrapped/types'
-import { FIELD_DOTS, SPOTS, WHEEL, type Card, type Column, type Reel, type Spot } from './reel'
+import { FIELD_DOTS, SPOTS, TILES, WHEEL, type Card, type Column, type Reel, type Spot, type Tile } from './reel'
 
 const DAY = 86_400_000
 const ENOUGH = 3
@@ -121,6 +121,25 @@ const wheelOf = ({ story, copy, format }: Scene): Reel['wheel'] => {
   return { left: copy.wheel[0], right: copy.wheel[1], cards: filled }
 }
 
+const summaryOf = ({ story, copy, format }: Scene): Tile[] => {
+  const { followers, totals, record, days, year, posts, week, audience } = story.wrapped
+  const impressions = (value: number) => `${format.count(value)} ${copy.impressions(value)}`
+  const engagements = totals.engagements > 0 ? `${format.count(totals.engagements)} ${copy.engagements(totals.engagements)}` : ''
+  const [post] = posts
+  const [place] = audience.places
+  const averages = week.map((value) => value ?? -1)
+  const top = Math.max(...averages)
+  const tiles: (Tile | false | undefined)[] = [
+    followers.gained > 0 && { label: copy.newFollowers(followers.gained).join(' '), value: `+${format.count(followers.gained)}`, foot: followers.total > 0 ? copy.total(format.count(followers.total)) : '' },
+    totals.reached > 0 && { label: copy.reached(totals.reached), value: format.count(totals.reached), foot: engagements },
+    { label: copy.records[1].join(' '), value: format.dayOfYear(year, record.index), foot: impressions(days[record.index] ?? 0) },
+    post && { label: copy.wheel.join(' '), value: post.title || copy.post(format.day(post.at)), foot: impressions(post.value), words: true },
+    { label: copy.week, value: format.weekday(averages.indexOf(top)), foot: `${copy.average}: ${format.count(top)}` },
+    place && place.share > 0 && { label: copy.orbit.places.join(' '), value: copy.cities[place.name] ?? place.name, foot: format.share(place.share) },
+  ]
+  return tiles.filter((tile) => !!tile).slice(0, TILES)
+}
+
 export const buildReel = (story: Story, copy: Copy['film'], format: Format): Reel => {
   const scene: Scene = { story, copy, format }
   const { wrapped, person } = story
@@ -132,6 +151,7 @@ export const buildReel = (story: Story, copy: Copy['film'], format: Format): Ree
     first: firstName(person.name) || copy.you,
     name: person.name || copy.you,
     lines: closing(scene),
+    about: person.headline ? [person.headline] : closing(scene),
     ring: {
       days,
       from: span.from,
@@ -154,5 +174,6 @@ export const buildReel = (story: Story, copy: Copy['film'], format: Format): Ree
     },
     orbit: orbitOf(scene),
     wheel: wheelOf(scene),
+    summary: summaryOf(scene),
   }
 }

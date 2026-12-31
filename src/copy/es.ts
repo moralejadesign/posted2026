@@ -112,6 +112,8 @@ export const es: Copy = {
       failed: 'El video no se pudo crear. Prueba otra vez.',
       restart: 'Usar otro archivo',
       image: 'Guardar este cuadro',
+      photos: { save: 'Guardar en Fotos', video: 'Tu video está listo. En el menú que se abre, toca «Guardar video».', image: 'En el menú que se abre, toca «Guardar imagen».' },
+      summary: { title: 'Tu año en una imagen', save: 'Descargar imagen' },
     },
     share: {
       make: 'Crear enlace para compartir',

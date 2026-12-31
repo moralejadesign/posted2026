@@ -752,6 +752,31 @@ input[type='text']:focus {
   margin-left: auto;
 }
 
+.summary {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
+}
+
+.summary canvas {
+  width: 100%;
+  outline: 1px solid rgb(236 233 225 / 0.16);
+  cursor: pointer;
+}
+
+.summary div {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+
+.summary h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+}
+
 .extras {
   display: flex;
   flex-wrap: wrap;

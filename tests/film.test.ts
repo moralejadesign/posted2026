@@ -118,6 +118,9 @@ describe('a film can always be built', () => {
       expect(reel.week.days).toHaveLength(7)
       expect(reel.week.days[reel.week.best]?.value).not.toBe('—')
       expect(reel.orbit.spots.length).toBeGreaterThan(0)
+      expect(reel.summary.length).toBeGreaterThanOrEqual(2)
+      expect(reel.summary.length).toBeLessThanOrEqual(4)
+      expect(reel.summary.every(({ label, value }) => label !== '' && value !== '')).toBe(true)
       expect(JSON.stringify(reel)).not.toMatch(/NaN|Infinity|undefined/)
     }
   })

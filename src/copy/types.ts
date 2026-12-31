@@ -89,6 +89,8 @@ export type Copy = {
       failed: string
       restart: string
       image: string
+      photos: { save: string; video: string; image: string }
+      summary: { title: string; save: string }
     }
     share: {
       make: string

@@ -112,6 +112,8 @@ export const pt: Copy = {
       failed: 'Não foi possível criar o vídeo. Tente de novo.',
       restart: 'Usar outro arquivo',
       image: 'Salvar este quadro',
+      photos: { save: 'Salvar em Fotos', video: 'Seu vídeo está pronto. No menu que abrir, toque em “Salvar Vídeo”.', image: 'No menu que abrir, toque em “Salvar Imagem”.' },
+      summary: { title: 'Seu ano em uma imagem', save: 'Baixar imagem' },
     },
     share: {
       make: 'Criar link para compartilhar',

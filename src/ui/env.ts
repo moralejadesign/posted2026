@@ -43,6 +43,12 @@ export const copyText = async (text: string): Promise<boolean> => {
   }
 }
 
+export const onApple = () => /iP(?:hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+
+export const canSend = (file: File) => navigator.canShare?.({ files: [file] }) === true
+
+export const send = (file: File, text?: string) => navigator.share({ files: [file], ...(text ? { text } : {}) }).catch(() => undefined)
+
 export const save = (blob: Blob, name: string) => {
   const url = URL.createObjectURL(blob)
   const link = Object.assign(document.createElement('a'), { href: url, download: name })
@@ -51,3 +57,8 @@ export const save = (blob: Blob, name: string) => {
   link.remove()
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
+
+// On an iPhone or iPad a download goes to Files; only the share menu can put it in Photos.
+export const keepFile = (file: File) => (onApple() && canSend(file) ? void send(file) : save(file, file.name))
+
+export const keepImage = (canvas: HTMLCanvasElement, name: string) => canvas.toBlob((blob) => blob && keepFile(new File([blob], name, { type: 'image/png' })), 'image/png')

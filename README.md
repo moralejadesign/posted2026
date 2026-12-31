@@ -34,7 +34,7 @@
 | :-- | :-- | :-- |
 | Open your LinkedIn analytics on a computer. | Top right. LinkedIn gives you an `.xlsx`. | Drop it on the site. Your film starts playing. |
 
-A short tutorial video floats over LinkedIn while you do it. Then add your photo, download the MP4 or share a link with its own preview card.
+A short tutorial video floats over LinkedIn while you do it. Then download the MP4, save your year as one vertical image, or share a link with its own preview card. On an iPhone, both go to Photos.
 
 ## Why it is nice
 

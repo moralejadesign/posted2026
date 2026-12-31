@@ -112,6 +112,8 @@ export const en: Copy = {
       failed: 'The video couldn’t be made. Try again.',
       restart: 'Use another file',
       image: 'Save this frame',
+      photos: { save: 'Save to Photos', video: 'Your video is ready. In the menu that opens, tap “Save Video”.', image: 'In the menu that opens, tap “Save Image”.' },
+      summary: { title: 'Your year in one image', save: 'Download image' },
     },
     share: {
       make: 'Create a link to share',

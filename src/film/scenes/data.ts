@@ -361,7 +361,7 @@ const along = (stops: readonly number[], at: number) => {
   return lerp(stops[index] ?? 0, stops[index + 1] ?? 0, place - index)
 }
 
-const balanced = (title: string, size: number, room: number): string[] => {
+export const balanced = (title: string, size: number, room: number): string[] => {
   const words = title.split(/\s+/).filter(Boolean)
   const width = (part: string[]) => widthOf(part.join(' '), { size, track: -0.03 })
   if (words.length < 2 || width(words) <= room * 0.62) return [clipped(words.join(' '), { size, track: -0.03 }, room)]

@@ -10,12 +10,13 @@ import { HEADLINE_LIMIT, NAME_LIMIT } from '../story/schema'
 import { slugOf } from '../story/slug'
 import { coverage } from '../wrapped/insights'
 import { Button } from './Button'
-import { copyText, save, usePhone } from './env'
+import { canSend, copyText, keepFile, keepImage, onApple, save, send, usePhone } from './env'
 import { useFilm } from './film'
 import { useMaker } from './maker'
 import { Photo } from './Photo'
 import { Player } from './Player'
 import { Share } from './Share'
+import { Summary } from './Summary'
 
 const CLOSING = 1700
 const SHORT = 300
@@ -38,6 +39,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const { story, photo, link } = kept
   const { person, wrapped } = story
   const phone = usePhone()
+  const apple = onApple()
   const clock = useRef(0)
   const [hold, setHold] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
@@ -46,11 +48,11 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const { making, make, cancel } = useMaker(film, `${base}.mp4`)
   const days = coverage(wrapped)
   const ready = making.state === 'ready' ? making.file : null
-  const sendable = useMemo(() => ready !== null && phone && navigator.canShare?.({ files: [ready] }) === true, [ready, phone])
+  const sendable = useMemo(() => ready !== null && (phone || apple) && canSend(ready), [ready, phone, apple])
 
   const download = async () => {
     const file = ready ?? (await make())
-    if (file && !phone) save(file, file.name)
+    if (file && (apple || !phone)) keepFile(file)
   }
 
   const words = `${studio.postText(wrapped.year)}${link ? `\n\n${location.origin}/${link.id}` : ''}`
@@ -59,7 +61,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
     if (!film) return
     const canvas = Object.assign(document.createElement('canvas'), { width: S, height: S })
     paintFilm(contextOf(canvas), film, hold ?? clock.current, 1)
-    canvas.toBlob((blob) => blob && save(blob, `${base}.png`), 'image/png')
+    keepImage(canvas, `${base}-frame.png`)
   }
 
   const holding = { onFocus: () => setHold(CLOSING), onBlur: () => setHold(null) }
@@ -89,20 +91,25 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
           ) : ready ? (
             <>
               {sendable ? (
-                <Button onClick={() => void navigator.share({ files: [ready], text: words }).catch(() => undefined)}>{studio.send}</Button>
+                <Button onClick={() => void send(ready, apple ? undefined : words)}>{apple ? studio.photos.save : studio.send}</Button>
               ) : (
                 <a className="button" href={`https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(words)}`} target="_blank" rel="noopener noreferrer" onClick={() => void copyText(words).then(setCopied)}>
                   {studio.post}<i /><i /><i /><i />
                 </a>
               )}
-              <Button quiet onClick={() => save(ready, ready.name)}>{phone ? studio.download : studio.again}</Button>
-              <p className="small" role="status">{sendable ? studio.ready : `${copied ? studio.copiedText : studio.ready}. ${studio.postHint}`}</p>
+              {sendable && apple ? (
+                <Button quiet onClick={() => void send(ready, words)}>{studio.send}</Button>
+              ) : (
+                <Button quiet onClick={() => save(ready, ready.name)}>{phone ? studio.download : studio.again}</Button>
+              )}
+              <p className="small" role="status">{sendable ? (apple ? studio.photos.video : studio.ready) : `${copied ? studio.copiedText : studio.ready}. ${studio.postHint}`}</p>
             </>
           ) : (
             <Button disabled={!film} onClick={() => void download()}>{studio.download}</Button>
           )}
           {(making.state === 'failed' || making.state === 'unsupported') && <p className="small" role="alert">{studio[making.state]}</p>}
         </div>
+        <Summary film={film} name={`${base}.png`} ui={ui} />
         <Share kept={kept} ui={ui} onLink={onLink} />
         <div className="extras">
           <button type="button" className="text faint" disabled={!film} onClick={still}>{studio.image}</button>
