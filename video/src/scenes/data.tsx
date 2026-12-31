@@ -1,5 +1,5 @@
 import React from 'react'
-import { ACCENT, BONE, C, Canvas, Ground, INK, Rise, S, lerp } from '../kit'
+import { ACCENT, BONE, C, Canvas, Ground, INK, Odo, Rise, S, Text, lerp } from '../kit'
 import { n, person } from '../person'
 import { CUT, IN, POP, b, go, kick, ticks, useT } from '../time'
 
@@ -59,6 +59,49 @@ export const Total = () => {
           </div>
         )
       })}
+    </Ground>
+  )
+}
+
+type Dot = [number, number, number]
+const TARGET = Math.round(person.reached / 100)
+
+// Campo de borde a borde arriba, número a todo el ancho abajo
+const FIELD: Dot[] = (() => {
+  const p = S / 66
+  const dots: Dot[] = []
+  for (let r = 0; r < 43; r++) for (let q = 0; q < 66; q++) {
+    const [x, y] = [p / 2 + q * p, p / 2 + r * p]
+    dots.push([x, y, Math.hypot(x - C, y - C)])
+  }
+  // El hueco de la foto se abre por anillos completos para que quede simétrico; lo que sobra sale de las esquinas
+  dots.sort((u, v) => u[2] - v[2])
+  let hole = dots.length - TARGET
+  while (hole > 0 && Math.abs(dots[hole][2] - dots[hole - 1][2]) < 0.01) hole--
+  return dots.slice(hole, hole + TARGET)
+})()
+
+export const People = () => {
+  const t = useT()
+  const s = b(CUT.people)
+  const end = b(CUT.followers)
+  const open = go(t, s - 14, 15, 60, 790, IN)
+  return (
+    <Ground color={ACCENT} style={{ clipPath: t < s + 2 ? `circle(${open}px at 50% 50%)` : undefined }}>
+      <Canvas draw={(c) => {
+        c.fillStyle = BONE
+        for (const [x, y, d] of FIELD) {
+          const born = go(t, s - 4 + d * 0.055, 20, 0, 1, POP)
+          const gone = go(t, end - 24 + d * 0.018, 11, 1, 0, IN)
+          const wave = 0.5 + 0.5 * Math.cos((d - 120) / 62 - ((t - s) / b(2)) * Math.PI * 2)
+          const r = (1.8 + wave * 5.3) * born * gone
+          if (r < 0.2) continue
+          c.beginPath(); c.arc(x, y, r, 0, 7); c.fill()
+        }
+      }} />
+      <Text size={270} x={48} y={700} weight={600}><Odo value={n(person.reached)} at={s - 4} dur={34} out={end - 16} /></Text>
+      <Rise size={42} x={62} bottom={56} at={s + 14} out={end - 18} lines={['personas alcanzadas']} />
+      <Rise size={42} right={62} bottom={56} align="right" at={s + 20} out={end - 18} lines={['Cada punto son 100']} />
     </Ground>
   )
 }
