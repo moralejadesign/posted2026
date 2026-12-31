@@ -1,0 +1,20 @@
+import { fontsReady } from '../film/fonts'
+import type { Reel } from '../film/reel'
+import { encodeFilm } from './encode'
+import { Unsupported } from './unsupported'
+
+export type Order = { reel: Reel; face: ImageBitmap; soundtrack: Blob }
+export type Reply = { type: 'progress'; done: number } | { type: 'done'; video: ArrayBuffer } | { type: 'failed'; unsupported: boolean }
+
+const reply = (message: Reply, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(message, transfer)
+
+self.onmessage = async ({ data }: MessageEvent<Order>) => {
+  try {
+    await fontsReady()
+    const portrait = { image: data.face, size: data.face.width }
+    const video = await encodeFilm({ reel: data.reel, portrait }, data.soundtrack, (done) => reply({ type: 'progress', done }), new AbortController().signal)
+    reply({ type: 'done', video }, [video])
+  } catch (error) {
+    reply({ type: 'failed', unsupported: error instanceof Unsupported })
+  }
+}
