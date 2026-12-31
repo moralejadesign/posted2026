@@ -22,7 +22,7 @@ const sealed: Plugin = {
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' }],
 }
 
-const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'posted2026.vercel.app'}`
+const SITE = `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? 'recap.moraleja.co'}`
 
 const addressed: Plugin = {
   name: 'addressed',

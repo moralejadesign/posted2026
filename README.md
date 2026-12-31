@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://posted2026.vercel.app"><img src="docs/banner.jpg" alt="posted2026: your year on LinkedIn, made into a video. Six scenes from the film: records, impressions per day, 2026, cities, people reached and most seen posts." width="100%"></a>
+  <a href="https://recap.moraleja.co"><img src="docs/banner.jpg" alt="posted2026: your year on LinkedIn, made into a video. Six scenes from the film: records, impressions per day, 2026, cities, people reached and most seen posts." width="100%"></a>
 </p>
 
 <p align="center">
@@ -14,7 +14,7 @@
 </p>
 
 <h3 align="center">
-  <a href="https://posted2026.vercel.app">Make yours</a>
+  <a href="https://recap.moraleja.co">Make yours</a>
   &nbsp;·&nbsp;
   <a href="#how-it-works">How it works</a>
   &nbsp;·&nbsp;
