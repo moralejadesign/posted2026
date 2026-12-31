@@ -1,7 +1,7 @@
 import React from 'react'
 import { Easing } from 'remotion'
 import { ACCENT, BONE, C, Canvas, Ground, INK, Odo, Rise, S, Text, lerp } from '../kit'
-import { n, person } from '../person'
+import { n, person, title } from '../person'
 import { CUT, IN, INOUT, POP, b, go, kick, ticks, useT } from '../time'
 
 export const Ring = () => {
@@ -236,6 +236,49 @@ export const Places = () => {
         )
       })}
       <Rise size={52} x={64} y={60} lh={1.05} at={s + 10} out={end - 18} lines={['Desde', 'dónde leen']} />
+    </Ground>
+  )
+}
+
+const at5 = (q: number, v: number[]) => {
+  const f = Math.max(0, Math.min(v.length - 1.0001, q + 2))
+  const i = Math.floor(f)
+  return lerp(v[i], v[i + 1], f - i)
+}
+
+// Rueda de tarjetas: cuenta regresiva hasta la publicación más vista
+export const Posts = () => {
+  const t = useT()
+  const s = b(CUT.posts)
+  // Cada giro arranca un poco antes y llega justo en la caja (pulsos impares)
+  const snap = (beat: number) => go(t, s + b(beat) - 9, 24, 0, 1, Easing.bezier(0.6, 0, 0.1, 1))
+  const spin = 4.6 - go(t, s - 8, 32, 0, 1.6) - snap(1) - snap(3) - snap(5)
+  const enter = go(t, s - 8, 34, 1, 0) + go(t, b(CUT.outro) - 15, 15, 0, 1.25, IN)
+  const creep = go(t, s + b(5.6), b(1.4), 0, 1, (x) => x)
+  const count = person.posts.length
+  return (
+    <Ground color={INK}>
+      <Rise size={40} right={C + 108} y={C - 20} align="right" at={s + 10} out={b(CUT.outro) - 18} lines={['Lo más visto']} />
+      <Rise size={40} x={C + 108} y={C - 20} at={s + 14} out={b(CUT.outro) - 18} lines={['del año']} />
+      <div style={{ position: 'absolute', inset: 0, perspective: 1100, perspectiveOrigin: '50% 50%' }}>
+        {person.posts.map(([title, v], i) => {
+          const q = ((((i - spin + 2) % count) + count) % count) - 2
+          const tilt = at5(q, [-84, -52, -10, 10, 52, 84])
+          const top = at5(q, [-560, -206, 118, 646, 970, 1330]) + enter * (q < 0.5 ? -760 : 760) + creep * (q < 0.5 ? -7 : 7)
+          const shade = Math.min(1, Math.max(0, Math.abs(q - 0.5) - 0.5)) * 0.42
+          const first = i === 0
+          return (
+            <div key={title} style={{ position: 'absolute', left: 90, top, width: 900, height: 316, background: first ? ACCENT : BONE, color: first ? BONE : INK, transform: `rotateX(${tilt}deg)`, transformOrigin: q < 0.5 ? '50% 100%' : '50% 0%', zIndex: Math.round(10 - Math.abs(q - 0.5) * 3), padding: '34px 40px', boxSizing: 'border-box', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+              <div style={{ fontSize: 46, lineHeight: 1.1, letterSpacing: '-0.03em', maxWidth: 760, textWrap: 'balance' }}>{title}</div>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+                <span style={{ fontSize: 118, fontWeight: 600, letterSpacing: '-0.06em', lineHeight: 0.86 }}>{n(v)}</span>
+                <span style={{ fontSize: 36, letterSpacing: '-0.02em' }}>impresiones</span>
+              </div>
+              <div style={{ position: 'absolute', inset: 0, background: INK, opacity: shade }} />
+            </div>
+          )
+        })}
+      </div>
     </Ground>
   )
 }
