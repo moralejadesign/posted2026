@@ -1,5 +1,5 @@
-import { type Reel } from '../reel'
-import { ACCENT, BONE, C, INK, S, baseline, blend, fit, fitAll, glyphs, ground, rise, widthOf, type Ctx } from '../pen'
+import { FIELD_DOTS, type Reel } from '../reel'
+import { ACCENT, BONE, C, INK, S, baseline, blend, dot, fit, fitAll, glyphs, ground, odometer, rise, widthOf, within, type Ctx } from '../pen'
 import { placeLabel, type Rect, type Segment } from '../place'
 import { CUT, IN, POP, b, go, kick, lerp, ticks } from '../time'
 
@@ -112,4 +112,49 @@ export const total = (ctx: Ctx, t: number, reel: Reel) => {
     const y = index * ROW + (208 - 236) / 2 + (236 - row.size) / 2 + baseline(row.size)
     for (let left = x - Math.ceil((x + pitch) / pitch) * pitch; left < S; left += pitch) if (left + pitch > 0) glyphs(ctx, row.text, left, y, box)
   })
+}
+
+type Dot = readonly [number, number, number]
+
+const COLUMNS = 66
+const PITCH = S / COLUMNS
+const HOLE = 122
+
+const GRID: Dot[] = Array.from({ length: FIELD_DOTS }, (_, index): Dot => {
+  const [x, y] = [PITCH / 2 + (index % COLUMNS) * PITCH, PITCH / 2 + Math.floor(index / COLUMNS) * PITCH]
+  return [x, y, Math.hypot(x - C, y - C)]
+}).sort((one, other) => one[2] - other[2])
+
+const fieldDots = remembered(({ field }) => {
+  const count = Math.min(field.dots, FIELD_DOTS)
+  let first = Math.min(FIELD_DOTS - count, GRID.findIndex(([, , away]) => away >= HOLE))
+  while (first > 0 && Math.abs((GRID[first]?.[2] ?? 0) - (GRID[first - 1]?.[2] ?? 0)) < 0.01) first--
+  return GRID.slice(first, first + count)
+})
+
+export const field = (ctx: Ctx, t: number, reel: Reel) => {
+  const start = b(CUT.people)
+  const end = b(CUT.climb)
+  const { value, label, note } = reel.field
+  const paint = () => {
+    ground(ctx, ACCENT)
+    ctx.fillStyle = BONE
+    ctx.beginPath()
+    for (const [x, y, away] of fieldDots(reel)) {
+      const born = go(t, start - 4 + away * 0.055, 20, 0, 1, POP)
+      const gone = go(t, end - 24 + away * 0.018, 11, 1, 0, IN)
+      const wave = 0.5 + 0.5 * Math.cos((away - 120) / 62 - ((t - start) / b(2)) * Math.PI * 2)
+      const radius = (1.8 + wave * 5.3) * born * gone
+      if (radius >= 0.2) dot(ctx, x, y, radius)
+    }
+    ctx.fill()
+    const size = fit(value, { size: 270, weight: 600 }, 984)
+    odometer(ctx, t, value, { size, track: -0.06, x: 48, y: 700 + (270 - size) * 0.8, color: BONE, at: start - 4, length: 34, out: end - 16 })
+    const caption = Math.min(42, (42 * 920) / (widthOf(label, { size: 42 }) + widthOf(note, { size: 42 })))
+    const y = S - 56 - 42 + (42 - caption) / 2
+    rise(ctx, t, { lines: [label], size: caption, x: 62, y, color: BONE, at: start + 14, out: end - 18 })
+    rise(ctx, t, { lines: [note], size: caption, x: S - 62, y, align: 'right', color: BONE, at: start + 20, out: end - 18 })
+  }
+  if (t < start + 2) within(ctx, () => ctx.arc(C, C, go(t, start - 14, 15, 60, 790, IN), 0, Math.PI * 2), paint)
+  else paint()
 }
