@@ -80,7 +80,7 @@ The address of the site stays in the top corner of every scene and closes the fi
 | `src/copy` | Every word, in three languages. |
 | `src/keep` | Photo, links and what the browser remembers. |
 | `src/ui` | The site, in React. |
-| `api`, `server` | Share links, preview cards and the star count. |
+| `api`, `server` | Share links, preview cards, statistics and the star count. |
 | `video` | The original film, designed in Remotion. The site's film is a port of it. |
 | `scripts` | Rebuilds the example, the tutorial videos, the share card and the banner. |
 
@@ -105,6 +105,7 @@ npm run build
 ## Your data
 
 - A story is stored only when you create a link: your name, photo and the numbers in the video. You can delete it from the same browser.
+- When you download the video, a few numbers are saved for general statistics: impressions, followers, best day of the week, and the cities and job titles of your audience. They never include your name, photo or posts. Untick the box under the button and nothing is saved.
 - To find your LinkedIn photo, your browser sends the username in your file to [unavatar.io](https://unavatar.io). You can change the photo any time.
 - If you contribute, never commit a LinkedIn export: it holds your audience, your posts and your numbers. `.gitignore` leaves out every `.xlsx`.
 

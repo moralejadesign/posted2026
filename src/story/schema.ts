@@ -2,6 +2,7 @@ import { ARCHETYPES, type Person, type Post, type Share, type Wrapped } from '..
 import { isLocale, safeRegion, type Locale } from './locale.js'
 
 export type Story = { version: 1; locale: Locale; region: string; person: Person; wrapped: Wrapped }
+export type Figures = { year: number; impressions: number; followers: number; gained: number; weekday: number; places: Share[]; roles: Share[] }
 
 export const NAME_LIMIT = 48
 export const HEADLINE_LIMIT = 90
@@ -90,6 +91,24 @@ export const parseStory = (value: unknown): Story | null => {
       person: { name: cleanText(person.name, NAME_LIMIT), headline: cleanText(person.headline, HEADLINE_LIMIT) },
       wrapped: wrappedFrom(data.wrapped),
     }
+  } catch (error) {
+    if (error instanceof Invalid) return null
+    throw error
+  }
+}
+
+export const figuresOf = ({ wrapped }: Story): Figures => {
+  const { year, totals, followers, week, audience } = wrapped
+  const averages = week.map((day) => day ?? -1)
+  return { year, impressions: totals.impressions, followers: followers.total, gained: followers.gained, weekday: averages.indexOf(Math.max(...averages)), places: audience.places, roles: audience.roles }
+}
+
+export const parseFigures = (value: unknown): Figures | null => {
+  try {
+    const data = fields(value)
+    const [year, impressions] = [whole(data.year, 2100), whole(data.impressions)]
+    if (year < 2003 || impressions === 0) return null
+    return { year, impressions, followers: whole(data.followers), gained: whole(data.gained), weekday: whole(data.weekday, 6), places: list(data.places, 0, 8, share), roles: list(data.roles, 0, 8, share) }
   } catch (error) {
     if (error instanceof Invalid) return null
     throw error

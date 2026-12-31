@@ -15,13 +15,13 @@ const setting = (name: 'DATABASE_URL' | 'HASH_SECRET'): string => {
   return value
 }
 
-const database = () => neon(setting('DATABASE_URL'))
+export const database = () => neon(setting('DATABASE_URL'))
 
 const hashed = (value: string) => createHash('sha256').update(value).digest('hex')
 
-export const clientHash = (request: Request): string => {
+export const clientHash = (request: Request, purpose = ''): string => {
   const address = (request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0] ?? 'local').trim()
-  return hashed(`${setting('HASH_SECRET')}|${new Date().toISOString().slice(0, 10)}|${address}`)
+  return hashed(`${setting('HASH_SECRET')}|${purpose && `${purpose}|`}${new Date().toISOString().slice(0, 10)}|${address}`)
 }
 
 const random = (length: number) => Array.from(randomBytes(length), (byte) => ALPHABET[byte % ALPHABET.length]).join('')

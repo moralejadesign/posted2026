@@ -5,7 +5,7 @@ import { stampOf } from '../src/keep/link'
 import { settle } from '../src/keep/photo'
 import { STORY_ID } from '../src/project'
 import sample from '../src/sample/story.json'
-import { parseStory } from '../src/story/schema'
+import { figuresOf, parseFigures, parseStory } from '../src/story/schema'
 import { slugOf } from '../src/story/slug'
 
 const portrait = readFileSync(new URL('../public/sample/alejandra.jpg', import.meta.url)).toString('base64')
@@ -49,6 +49,25 @@ describe('links', () => {
     expect(stampOf({ story, photo: null })).toBe(stampOf({ story: structuredClone(story), photo: null }))
     expect(stampOf({ story, photo: null })).not.toBe(stampOf({ story: renamed, photo: null }))
     expect(stampOf({ story, photo: null })).not.toBe(stampOf({ story, photo: 'x' }))
+  })
+})
+
+describe('figures', () => {
+  const story = parseStory(sample)
+  if (!story) throw new Error('Invalid sample')
+  const figures = figuresOf(story)
+
+  it('never carries who you are or what you wrote', () => {
+    expect(Object.keys(figures).sort()).toEqual(['followers', 'gained', 'impressions', 'places', 'roles', 'weekday', 'year'])
+    const text = JSON.stringify(figures)
+    for (const secret of [story.person.name, story.person.headline, ...story.wrapped.posts.map((post) => post.title)]) if (secret) expect(text).not.toContain(secret)
+  })
+
+  it('keeps only known fields and refuses anything odd', () => {
+    expect(parseFigures(JSON.parse(JSON.stringify(figures)))).toEqual(figures)
+    expect(parseFigures({ ...figures, name: 'Ana', photo: 'x' })).toEqual(figures)
+    for (const odd of [null, [], {}, { ...figures, year: 1999 }, { ...figures, impressions: 0 }, { ...figures, weekday: 7 }, { ...figures, gained: -1 }, { ...figures, followers: '9' }, { ...figures, places: Array(9).fill({ name: 'x', share: 0.1 }) }, { ...figures, roles: [{ name: 'x', share: 2 }] }])
+      expect(parseFigures(odd)).toBeNull()
   })
 })
 

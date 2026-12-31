@@ -4,6 +4,7 @@ import { firstName } from '../film/build'
 import { paintFilm } from '../film/film'
 import { contextOf, S } from '../film/pen'
 import { nameFrom } from '../keep/linkedin'
+import { chooseFigures, savesFigures, sendFigures } from '../keep/figures'
 import type { Crop, Source } from '../keep/photo'
 import type { Kept, Link } from '../keep/store'
 import { HEADLINE_LIMIT, NAME_LIMIT } from '../story/schema'
@@ -43,6 +44,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const clock = useRef(0)
   const [hold, setHold] = useState<number | null>(null)
   const [copied, setCopied] = useState(false)
+  const [saving, setSaving] = useState(savesFigures)
   const film = useFilm(useDeferredValue(story), useDeferredValue(photo))
   const base = `${['posted2026', slugOf(person.name)].filter(Boolean).join('-')}`
   const { making, make, cancel } = useMaker(film, `${base}.mp4`)
@@ -51,6 +53,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const sendable = useMemo(() => ready !== null && (phone || apple) && canSend(ready), [ready, phone, apple])
 
   const download = async () => {
+    if (saving) void sendFigures(story)
     const file = ready ?? (await make())
     if (file && (apple || !phone)) keepFile(file)
   }
@@ -105,7 +108,20 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
               <p className="small" role="status">{sendable ? (apple ? studio.photos.video : studio.ready) : `${copied ? studio.copiedText : studio.ready}. ${studio.postHint}`}</p>
             </>
           ) : (
-            <Button disabled={!film} onClick={() => void download()}>{studio.download}</Button>
+            <>
+              <Button disabled={!film} onClick={() => void download()}>{studio.download}</Button>
+              <label className="figures">
+                <input
+                  type="checkbox"
+                  checked={saving}
+                  onChange={({ target }) => {
+                    chooseFigures(target.checked)
+                    setSaving(target.checked)
+                  }}
+                />
+                <span>{studio.figures}</span>
+              </label>
+            </>
           )}
           {(making.state === 'failed' || making.state === 'unsupported') && <p className="small" role="alert">{studio[making.state]}</p>}
         </div>

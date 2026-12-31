@@ -113,6 +113,7 @@ export const es: Copy = {
       failed: 'El video no se pudo crear. Prueba otra vez.',
       restart: 'Usar otro archivo',
       image: 'Guardar este cuadro',
+      figures: 'Guardar mis cifras para estadísticas, sin mi nombre ni mi foto.',
       photos: { save: 'Guardar en Fotos', video: 'Tu video está listo. En el menú que se abre, toca «Guardar video».', image: 'En el menú que se abre, toca «Guardar imagen».' },
       summary: { title: 'Tu año en una imagen', save: 'Descargar imagen' },
     },
@@ -139,7 +140,7 @@ export const es: Copy = {
     faq: {
       title: 'Preguntas',
       items: [
-        { ask: '¿Suben mi archivo?', answer: 'No. Se lee en tu navegador y el video se crea en tu equipo. Solo si creas un enlace guardamos tu nombre, tu foto y las cifras del video. Para encontrar tu foto de LinkedIn, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo.' },
+        { ask: '¿Suben mi archivo?', answer: 'No. Se lee en tu navegador y el video se crea en tu equipo. Al descargarlo guardamos algunas cifras para estadísticas generales: impresiones, seguidores, tu mejor día de la semana, y las ciudades y los cargos de tu audiencia. Van sin tu nombre, tu foto ni tus publicaciones, y puedes desmarcar la casilla que está debajo del botón. Solo si creas un enlace guardamos tu nombre, tu foto y las cifras del video. Para encontrar tu foto de LinkedIn, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo.' },
         { ask: '¿Se puede desde el celular?', answer: 'Lo seguro es descargar el archivo desde un computador. Si ya lo tienes en el celular, el resto funciona ahí también.' },
         { ask: '¿Y si publiqué poco?', answer: 'También funciona. El video se arma con lo que haya y se salta lo que falte.' },
         { ask: '¿Necesitan mi contraseña?', answer: 'Nunca. Entras a LinkedIn como siempre, en su propia página.' },

@@ -688,6 +688,35 @@ input[type='text']:focus {
   padding: 0 18px;
 }
 
+.figures {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 8px;
+  justify-self: start;
+  padding: 4px 0;
+  color: rgb(236 233 225 / 0.54);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.figures input {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0.24em 0 0;
+  padding: 0;
+  appearance: none;
+  border: 1px solid currentColor;
+  background: transparent;
+  cursor: pointer;
+}
+
+.figures input:checked {
+  background: currentColor;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
 .make .small {
   grid-column: 1 / -1;
 }
