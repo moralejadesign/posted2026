@@ -1,0 +1,40 @@
+{
+  "name": "posted2026",
+  "description": "Your year on LinkedIn, made into a video",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "homepage": "https://posted2026.vercel.app",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/moralejadesign/posted2026.git"
+  },
+  "author": "Moraleja (https://moraleja.design)",
+  "contributors": [
+    "Cristian Correa (https://github.com/camilocbarrera)"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5231 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "@resvg/resvg-js": "^2.6.2",
+    "mediabunny": "^1.66.8",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "satori": "^0.67.2"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+node_modules
+dist
+.env*
+!.env.example
+.vercel
+.DS_Store
+
+# Personal data and originals that stay out of the repository
+*.xlsx
+video/source
+video/renders
+video/process
