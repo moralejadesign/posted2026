@@ -282,3 +282,35 @@ export const Posts = () => {
     </Ground>
   )
 }
+
+export const Record = () => {
+  const t = useT()
+  const s = b(CUT.record)
+  const end = b(CUT.week)
+  const r = person.record
+  const cols: [string, string, string, string[]][] = [
+    [INK, BONE, n(r.impressions), ['impresiones']],
+    [ACCENT, BONE, n(r.followers), ['seguidores', 'nuevos']],
+    [BONE, INK, n(r.engagements), ['interacciones']],
+  ]
+  const strip = go(t, s + 6, 20, 0, 1, INOUT) * (1 - go(t, end - 24, 12, 0, 1, IN))
+  return (
+    <div style={{ position: 'absolute', inset: 0, fontFamily: 'Geist', fontWeight: 500 }}>
+      {cols.map(([bg, fg, v, l], i) => {
+        const up = go(t, s - 12 + i * 4, 20, S, 0, Easing.bezier(0.5, 0, 0.1, 1))
+        const wide = i === 2 ? go(t, end - 15, 15, 0, 720, IN) : 0
+        const beat = b(CUT.record + 1 + i)
+        return (
+          <div key={v} style={{ position: 'absolute', left: i * 360 - wide, top: 0, width: 360.5 + wide, height: S, background: bg, color: fg, translate: `0 ${up}px` }}>
+            <Rise size={36} x={30} y={46} lh={1.12} at={beat - 4} out={i === 2 ? end - 22 : undefined} lines={l} />
+            <Text size={100} x={26} bottom={48} weight={600}><Odo value={v} at={beat - 8} dur={32} out={i === 2 ? end - 22 : undefined} /></Text>
+          </div>
+        )
+      })}
+      {strip > 0 && (
+        <div style={{ position: 'absolute', left: 147, width: 786, top: 265, height: 134, background: INK, color: BONE, border: `3px solid ${BONE}`, display: 'grid', placeItems: 'center', fontSize: 92, fontWeight: 600, letterSpacing: '-0.05em', lineHeight: 1, paddingBottom: 8, boxSizing: 'border-box', whiteSpace: 'nowrap', clipPath: `inset(0 ${(1 - strip) * 50}%)` }}>{r.label}</div>
+      )}
+      <Rise size={48} x={360} w={360} y={676} align="center" lh={1.08} color={BONE} at={b(CUT.record + 4) - 4} out={end - 24} lines={['Tres récords', 'en un día']} />
+    </div>
+  )
+}
