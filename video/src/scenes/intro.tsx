@@ -1,7 +1,7 @@
 import React from 'react'
 import { BONE, C, Ground, INK } from '../kit'
 import { person } from '../person'
-import { IN, POP, b, go, useT } from '../time'
+import { CUT, IN, POP, b, go, ticks, useT } from '../time'
 
 export const Handles: React.FC<{ fill?: string }> = ({ fill = INK }) => (
   <>
@@ -57,6 +57,35 @@ export const IntroLockup = () => {
       <div style={{ ...row, left: C + 78 }}>
         <ArrowBox at={b(1)} deg={-270 + 45 * s1 + 90 * s2 - 45 * s3} dy={jog(18, -12)} out={out + 6} />
         <Typed text={person.first} at={b(0.25)} step={3} dy={jog(-12, 16)} out={out} />
+      </div>
+    </Ground>
+  )
+}
+
+export const IntroYear = () => {
+  const t = useT()
+  const s = b(CUT.year)
+  const end = b(CUT.ring)
+  const digits = [
+    { x: 268, y: 262, r: -9 }, { x: 790, y: 300, r: 7 }, { x: 300, y: 800, r: 6 }, { x: 800, y: 812, r: -11 },
+  ]
+  const spin = go(t, end - 15, 15, 0, 1, IN)
+  return (
+    <Ground color={INK}>
+      <div style={{ position: 'absolute', inset: 0, isolation: 'isolate', background: '#000' }}>
+        {digits.map((g, i) => {
+          const at = s + (i * b(1)) / 2 - 3
+          if (t < at) return null
+          const p = go(t, at, 26, 0, 1)
+          const drift = Math.max(0, ticks(t, CUT.year + 2)) * 1.6 * (i % 2 ? -1 : 1)
+          const k = 0.25 + 0.75 * p + spin * 1.3
+          const x = C + (g.x - C) * (0.2 + 0.8 * p + spin * 2)
+          const y = C + (g.y - C) * (0.2 + 0.8 * p + spin * 2)
+          return (
+            <div key={i} style={{ position: 'absolute', left: x, top: y, translate: '-50% -50%', rotate: `${g.r + drift + (1 - p) * (i % 2 ? 70 : -70) + spin * (i % 2 ? 40 : -40)}deg`, scale: String(k), fontSize: 900, fontWeight: 500, lineHeight: 0.8, letterSpacing: '-0.05em', color: '#fff', mixBlendMode: 'difference' }}>{String(person.year)[i]}</div>
+          )
+        })}
+        <div style={{ position: 'absolute', inset: 0, background: BONE, mixBlendMode: 'multiply' }} />
       </div>
     </Ground>
   )
