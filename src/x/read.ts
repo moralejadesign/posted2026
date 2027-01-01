@@ -12,11 +12,21 @@ export class XError extends Error {
 const LIMIT = 30_000_000
 const EPOCH = 1_288_834_974_657n
 const ID = /^\d{15,20}$/
-const LINK = /(?:x|twitter)\.com\/([A-Za-z0-9_]{1,15})\/status\//
+const LINK = /(?:x|twitter)\.com\/([A-Za-z0-9_]{0,15})\/status\/(\d+)/
+const COUNT = /^[\d,]*$/
 const DATE = /^(?:[A-Za-z]{3}, )?([A-Za-z]{3}) (\d{1,2}), (\d{4})$/
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
 const OVERVIEW = ['date', 'impressions', 'likes', 'new follows', 'replies', 'reposts', 'bookmarks', 'unfollows']
 const CONTENT = ['post id', 'date', 'post text', 'post link', 'impressions']
+
+// X writes the names in the language of the account, always in this order.
+const OVERVIEW_ORDER = ['date', 'impressions', 'likes', 'engagements', 'bookmarks', 'shares', 'new follows', 'unfollows', 'replies', 'reposts', 'profile visits', 'create post', 'video views', 'media views']
+const CONTENT_ORDER = [...CONTENT, 'likes', 'engagements', 'bookmarks', 'shares', 'new follows', 'replies', 'reposts', 'profile visits', 'detail expands', 'url clicks', 'hashtag clicks', 'permalink clicks', 'media views', 'video views']
+
+const separatorOf = (text: string) => {
+  const [line = ''] = text.replace(/"[^"]*"/g, '').split(/[\r\n]/, 1)
+  return [',', ';', '\t'].reduce((best, one) => (line.split(one).length > line.split(best).length ? one : best))
+}
 
 export const parseCsv = (text: string): string[][] => {
   const rows: string[][] = []
@@ -24,6 +34,7 @@ export const parseCsv = (text: string): string[][] => {
   let cell = ''
   let quoted = false
   const source = text.replace(/^\uFEFF/, '')
+  const separator = separatorOf(source)
   for (let at = 0; at < source.length; at++) {
     const character = source[at]
     if (quoted) {
@@ -31,7 +42,7 @@ export const parseCsv = (text: string): string[][] => {
       else if (source[at + 1] === '"') cell += source[++at]
       else quoted = false
     } else if (character === '"') quoted = true
-    else if (character === ',') {
+    else if (character === separator) {
       row.push(cell)
       cell = ''
     } else if (character === '\n' || character === '\r') {
@@ -58,20 +69,30 @@ export const dayFrom = (text: string): number => {
 // The export only gives the day; the exact moment is written inside the id of every post.
 export const momentOf = (id: string): number | null => (ID.test(id) ? Number((BigInt(id) >> 22n) + EPOCH) : null)
 
-export const parseX = (text: string): XFile => {
-  const [first = [], ...rows] = parseCsv(text)
+const columnsOf = (first: string[], rows: string[][]): { kind: XFile['kind']; names: string[] } => {
   const names = first.map((name) => name.trim().toLowerCase())
   const has = (wanted: string[]) => wanted.every((name) => names.includes(name))
+  const all = (width: number, fits: (row: string[]) => boolean) => rows.length > 0 && rows.every((row) => row.length === width && fits(row))
+  if (has(CONTENT)) return { kind: 'content', names }
+  if (has(OVERVIEW)) return { kind: 'overview', names }
+  if (all(CONTENT_ORDER.length, (row) => LINK.test(row[CONTENT_ORDER.indexOf('post link')] ?? ''))) return { kind: 'content', names: CONTENT_ORDER }
+  if (all(OVERVIEW_ORDER.length, ([, ...counts]) => counts.every((value) => COUNT.test(value.trim())))) return { kind: 'overview', names: OVERVIEW_ORDER }
+  throw new XError('format')
+}
+
+export const parseX = (text: string): XFile => {
+  const [first = [], ...rows] = parseCsv(text)
+  const { kind, names } = columnsOf(first, rows)
   const cell = (row: string[], name: string) => row[names.indexOf(name)] ?? ''
-  if (has(CONTENT)) {
+  if (kind === 'content') {
     const posts = rows.map((row): XPost => {
-      const id = cell(row, 'post id').trim()
+      // Spreadsheets round long numbers, so the id in the link is the safe one.
+      const id = LINK.exec(cell(row, 'post link'))?.[2] ?? cell(row, 'post id').trim()
       const moment = momentOf(id)
       return { id, at: dayFrom(cell(row, 'date')), hour: moment === null ? null : new Date(moment).getHours(), text: cell(row, 'post text'), impressions: count(cell(row, 'impressions')) }
     })
     return { kind: 'content', handle: rows.map((row) => LINK.exec(cell(row, 'post link'))?.[1]).find(Boolean) ?? '', posts }
   }
-  if (!has(OVERVIEW)) throw new XError('format')
   const days = rows.map((row) => ({
     at: dayFrom(cell(row, 'date')),
     impressions: count(cell(row, 'impressions')),

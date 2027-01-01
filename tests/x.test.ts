@@ -35,6 +35,22 @@ const filesOf = ({ from = '2026-01-01', days = 365, impressions = (index) => 100
   }
 }
 
+const SPOKEN = {
+  overview: {
+    es: 'Fecha,Impresiones,Me gusta,Interacciones,Guardados,Compartidos,Nuevos seguidores,Dejaron de seguir,Respuestas,Reposts,Visitas al perfil,Crear post,Reproducciones de video,Visualizaciones multimedia',
+    pt: 'Data,Impressões,Curtidas,Engajamentos,Itens salvos,Compartilhamentos,Novos seguidores,Deixaram de seguir,Respostas,Reposts,Visitas ao perfil,Criar post,Visualizações de vídeo,Visualizações de mídia',
+    ja: '日付,インプレッション数,いいね,エンゲージメント,ブックマーク,共有された回数,新しいフォロー,フォロー解除,返信,リポスト,プロフィールへのアクセス数,ポストを作成,動画再生数,メディアの再生数',
+  },
+  content: {
+    es: 'ID del post,Fecha,Texto del post,Enlace del post,Impresiones,Me gusta,Interacciones,Guardados,Compartidos,Nuevos seguidores,Respuestas,Reposts,Visitas al perfil,Detalles,Clics en URL,Clics en hashtags,Clics en enlaces,Multimedia,Videos',
+    pt: 'ID do post,Data,Texto do post,Link do post,Impressões,Curtidas,Engajamentos,Itens salvos,Compartilhamentos,Novos seguidores,Respostas,Reposts,Visitas ao perfil,Detalhes,Cliques em URL,Cliques em hashtags,Cliques em links,Mídia,Vídeos',
+    ja: 'ポストID,日付,本文,リンク,インプレッション数,いいね,エンゲージメント,ブックマーク,共有された回数,新しいフォロー,返信,リポスト,プロフィールへのアクセス数,詳細,URL,ハッシュタグ,固定リンク,メディア,動画',
+  },
+} as const
+
+const named = (text: string, names: string) => names + text.slice(text.indexOf('\n'))
+const resaved = (text: string) => parseCsv(text).map((row) => row.map((value) => (/[;"\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value)).join(';')).join('\r\n')
+
 const only = <K extends XFile['kind']>(kind: K, text: string) => {
   const file = parseX(text)
   if (file.kind !== kind) throw new Error('Wrong kind')
@@ -71,6 +87,32 @@ describe('reading the two files from X', () => {
     expect(year.reactions).toMatchObject({ reposts: 1095, replies: 730, saves: 365 })
     expect(year.posts.map(({ value }) => value)).toEqual([600, 550, 500, 450, 400])
     expect(year.posts[0]?.title).toBe('Una idea, "número" 0')
+  })
+
+  it.each(['es', 'pt', 'ja'] as const)('reads the same year when X is in another language: %s', (language) => {
+    const { overview, content } = filesOf()
+    expect(parseX(named(overview, SPOKEN.overview[language]))).toEqual(parseX(overview))
+    expect(parseX(named(content, SPOKEN.content[language]))).toEqual(parseX(content))
+  })
+
+  it('does not depend on the names having no commas', () => {
+    const { overview } = filesOf()
+    expect(parseX(named(overview, SPOKEN.overview.es.replace('Me gusta', 'Me gusta, en total')))).toEqual(parseX(overview))
+  })
+
+  it('reads the files after Excel saves them', () => {
+    const { overview, content } = filesOf()
+    expect(parseX(resaved(overview))).toEqual(parseX(overview))
+    expect(parseX(`\uFEFF${resaved(named(content, SPOKEN.content.es))}`)).toEqual(parseX(content))
+    expect(parseX(content.replace(/^"(\d{3})\d+"/gm, (_, start: string) => `${start[0]}.${start.slice(1)}E+18`))).toEqual(parseX(content))
+    expect(parseX(content.replace(/^"(\d{15})\d+"/gm, '"$10000"'))).toEqual(parseX(content))
+  })
+
+  it('does not take a file that only looks similar', () => {
+    const { overview, content } = filesOf()
+    const wider = overview.split('\n').map((line) => `${line},1`).join('\n')
+    for (const text of [named(wider, 'a,b'), named(content.replaceAll('/status/', '/other/'), SPOKEN.content.es), SPOKEN.overview.es, SPOKEN.content.es, named(overview.replaceAll(',9,1,', ',x,1,'), SPOKEN.overview.es)]) expect(problemOf(() => parseX(text))).toBe('format')
+    expect(problemOf(() => parseX(named(overview, SPOKEN.overview.es).replaceAll('2026"', '26"')))).toBe('dates')
   })
 
   it('reads quotes, commas, line breaks and a byte order mark', () => {
