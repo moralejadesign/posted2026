@@ -155,7 +155,7 @@ export const en: Copy = {
     faq: {
       title: 'Questions',
       items: [
-        { ask: 'Do you upload my file?', answer: 'No. It’s read in your browser and the video is made on your device. When you download it, we save a few numbers for general statistics: impressions, followers, your best day of the week, and the cities and job titles of your audience. They don’t include your name, your photo or your posts, and you can untick the box under the button. Only if you create a link do we store your name, your photo and the numbers in the video. To find your LinkedIn photo, your browser sends the username in your file to unavatar.io.' },
+        { ask: 'Do you upload my file?', answer: 'No. It’s read in your browser and the video is made on your device. When you download it, we save a few numbers for general statistics: impressions, followers, your best day of the week, and the cities and job titles of your audience. They don’t include your name, your photo or your posts, and you can untick the box under the button. Only if you create a link do we store your name, your photo and the numbers in the video. To find your LinkedIn photo, your browser sends the username in your file to unavatar.io. If the video fails, we note the kind of device and the step that failed, with nothing about you.' },
         { ask: 'Can I do this on my phone?', answer: 'The sure way is to download the file on a computer. If it’s already on your phone, everything else works there too.' },
         { ask: 'What if I didn’t post much?', answer: 'It still works. The video is built from what’s there and skips what’s missing.' },
         { ask: 'Do you need my password?', answer: 'Never. You sign in to LinkedIn as usual, on their own site.' },
@@ -207,7 +207,7 @@ export const en: Copy = {
     consent: 'The link publishes your name, your handle, your photo, the numbers in the video and the text of your most seen posts. Your X files are not uploaded. You can delete it any time.',
     visitor: 'A year on X',
     faq: [
-      { ask: 'Do you upload my files?', answer: 'No. They’re read in your browser and the video is made on your device. Only if you create a link do we store what the video shows: your name, your handle, your photo, the numbers and the text of your most seen posts. To find your X photo, your browser sends the username in your file to unavatar.io.' },
+      { ask: 'Do you upload my files?', answer: 'No. They’re read in your browser and the video is made on your device. Only if you create a link do we store what the video shows: your name, your handle, your photo, the numbers and the text of your most seen posts. To find your X photo, your browser sends the username in your file to unavatar.io. If the video fails, we note the kind of device and the step that failed, with nothing about you.' },
       { ask: 'Do I have to pay?', answer: 'This site is free. What you do need is a paid plan on X, because a free account can’t download these numbers.' },
       { ask: 'Can I do this on my phone?', answer: 'The sure way is to download the files on a computer. If they’re already on your phone, everything else works there too.' },
       { ask: 'What if I didn’t post much?', answer: 'It still works. The video is built from what’s there.' },

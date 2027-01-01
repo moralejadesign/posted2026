@@ -155,7 +155,7 @@ export const es: Copy = {
     faq: {
       title: 'Preguntas',
       items: [
-        { ask: '¿Suben mi archivo?', answer: 'No. Se lee en tu navegador y el video se crea en tu equipo. Al descargarlo guardamos algunas cifras para estadísticas generales: impresiones, seguidores, tu mejor día de la semana, y las ciudades y los cargos de tu audiencia. Van sin tu nombre, tu foto ni tus publicaciones, y puedes desmarcar la casilla que está debajo del botón. Solo si creas un enlace guardamos tu nombre, tu foto y las cifras del video. Para encontrar tu foto de LinkedIn, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo.' },
+        { ask: '¿Suben mi archivo?', answer: 'No. Se lee en tu navegador y el video se crea en tu equipo. Al descargarlo guardamos algunas cifras para estadísticas generales: impresiones, seguidores, tu mejor día de la semana, y las ciudades y los cargos de tu audiencia. Van sin tu nombre, tu foto ni tus publicaciones, y puedes desmarcar la casilla que está debajo del botón. Solo si creas un enlace guardamos tu nombre, tu foto y las cifras del video. Para encontrar tu foto de LinkedIn, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo. Si el video falla, anotamos el tipo de dispositivo y el paso en que falló, sin ningún dato tuyo.' },
         { ask: '¿Se puede desde el celular?', answer: 'Lo seguro es descargar el archivo desde un computador. Si ya lo tienes en el celular, el resto funciona ahí también.' },
         { ask: '¿Y si publiqué poco?', answer: 'También funciona. El video se arma con lo que haya y se salta lo que falte.' },
         { ask: '¿Necesitan mi contraseña?', answer: 'Nunca. Entras a LinkedIn como siempre, en su propia página.' },
@@ -207,7 +207,7 @@ export const es: Copy = {
     consent: 'El enlace publica tu nombre, tu usuario, tu foto, las cifras del video y el texto de tus posts más vistos. Tus archivos de X no se suben. Puedes borrarlo cuando quieras.',
     visitor: 'Un año en X',
     faq: [
-      { ask: '¿Suben mis archivos?', answer: 'No. Se leen en tu navegador y el video se crea en tu equipo. Solo si creas un enlace guardamos lo que sale en el video: tu nombre, tu usuario, tu foto, las cifras y el texto de tus posts más vistos. Para encontrar tu foto de X, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo.' },
+      { ask: '¿Suben mis archivos?', answer: 'No. Se leen en tu navegador y el video se crea en tu equipo. Solo si creas un enlace guardamos lo que sale en el video: tu nombre, tu usuario, tu foto, las cifras y el texto de tus posts más vistos. Para encontrar tu foto de X, tu navegador le envía a unavatar.io el nombre de usuario que viene en el archivo. Si el video falla, anotamos el tipo de dispositivo y el paso en que falló, sin ningún dato tuyo.' },
       { ask: '¿Hay que pagar?', answer: 'Este sitio es gratis. Lo que sí necesitas es un plan de pago de X, porque con una cuenta gratis no puedes descargar estas cifras.' },
       { ask: '¿Se puede desde el celular?', answer: 'Lo seguro es descargar los archivos desde un computador. Si ya los tienes en el celular, el resto funciona ahí también.' },
       { ask: '¿Y si publiqué poco?', answer: 'También funciona. El video se arma con lo que haya.' },

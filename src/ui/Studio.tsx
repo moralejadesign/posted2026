@@ -52,15 +52,14 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
   const [saving, setSaving] = useState(savesFigures)
   const film = useFilm(useDeferredValue(story), useDeferredValue(photo))
   const base = `${['posted2026', slugOf(person.name)].filter(Boolean).join('-')}`
-  const { making, make, cancel } = useMaker(film, `${base}.mp4`)
+  const { making, make, cancel } = useMaker(film, `${base}.mp4`, (file) => (apple || !phone) && keepFile(file))
   const days = wrapped.span.to - wrapped.span.from
   const ready = making.state === 'ready' ? making.file : null
   const sendable = useMemo(() => ready !== null && (phone || apple) && canSend(ready), [ready, phone, apple])
 
-  const download = async () => {
+  const download = () => {
     if (saving && story.network === 'linkedin') void sendFigures(story)
-    const file = ready ?? (await make())
-    if (file && (apple || !phone)) keepFile(file)
+    void make()
   }
 
   const words = `${studio.postText(wrapped.year)}${link ? `\n\n${location.origin}/${link.id}` : ''}`
@@ -114,7 +113,7 @@ export const Studio = ({ kept, ui, source, crop, photoFailed, onPerson, onPhoto,
             </>
           ) : (
             <>
-              <Button disabled={!film} onClick={() => void download()}>{studio.download}</Button>
+              <Button disabled={!film} onClick={download}>{studio.download}</Button>
               {network === 'linkedin' && (
                 <label className="figures">
                   <input

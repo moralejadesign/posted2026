@@ -155,7 +155,7 @@ export const pt: Copy = {
     faq: {
       title: 'Perguntas',
       items: [
-        { ask: 'Vocês enviam o meu arquivo?', answer: 'Não. Ele é lido no seu navegador e o vídeo é criado no seu aparelho. Ao baixar, guardamos alguns números para estatísticas gerais: impressões, seguidores, seu melhor dia da semana, e as cidades e os cargos do seu público. Vão sem seu nome, sua foto nem suas publicações, e você pode desmarcar a caixa abaixo do botão. Só se você criar um link guardamos seu nome, sua foto e os números do vídeo. Para encontrar sua foto do LinkedIn, seu navegador envia ao unavatar.io o nome de usuário que vem no arquivo.' },
+        { ask: 'Vocês enviam o meu arquivo?', answer: 'Não. Ele é lido no seu navegador e o vídeo é criado no seu aparelho. Ao baixar, guardamos alguns números para estatísticas gerais: impressões, seguidores, seu melhor dia da semana, e as cidades e os cargos do seu público. Vão sem seu nome, sua foto nem suas publicações, e você pode desmarcar a caixa abaixo do botão. Só se você criar um link guardamos seu nome, sua foto e os números do vídeo. Para encontrar sua foto do LinkedIn, seu navegador envia ao unavatar.io o nome de usuário que vem no arquivo. Se o vídeo falhar, anotamos o tipo de dispositivo e a etapa em que falhou, sem nenhum dado seu.' },
         { ask: 'Dá para fazer pelo celular?', answer: 'O mais seguro é baixar o arquivo em um computador. Se ele já está no celular, o resto funciona ali também.' },
         { ask: 'E se eu publiquei pouco?', answer: 'Também funciona. O vídeo é montado com o que existir e pula o que faltar.' },
         { ask: 'Precisam da minha senha?', answer: 'Nunca. Você entra no LinkedIn como sempre, na própria página deles.' },
@@ -207,7 +207,7 @@ export const pt: Copy = {
     consent: 'O link publica seu nome, seu usuário, sua foto, os números do vídeo e o texto dos seus posts mais vistos. Seus arquivos do X não são enviados. Você pode apagar quando quiser.',
     visitor: 'Um ano no X',
     faq: [
-      { ask: 'Vocês enviam os meus arquivos?', answer: 'Não. Eles são lidos no seu navegador e o vídeo é criado no seu aparelho. Só se você criar um link guardamos o que aparece no vídeo: seu nome, seu usuário, sua foto, os números e o texto dos seus posts mais vistos. Para encontrar sua foto do X, seu navegador envia ao unavatar.io o nome de usuário que vem no arquivo.' },
+      { ask: 'Vocês enviam os meus arquivos?', answer: 'Não. Eles são lidos no seu navegador e o vídeo é criado no seu aparelho. Só se você criar um link guardamos o que aparece no vídeo: seu nome, seu usuário, sua foto, os números e o texto dos seus posts mais vistos. Para encontrar sua foto do X, seu navegador envia ao unavatar.io o nome de usuário que vem no arquivo. Se o vídeo falhar, anotamos o tipo de dispositivo e a etapa em que falhou, sem nenhum dado seu.' },
       { ask: 'Precisa pagar?', answer: 'Este site é grátis. O que você precisa é de um plano pago do X, porque com uma conta grátis não dá para baixar esses números.' },
       { ask: 'Dá para fazer pelo celular?', answer: 'O mais seguro é baixar os arquivos em um computador. Se eles já estão no celular, o resto funciona ali também.' },
       { ask: 'E se eu publiquei pouco?', answer: 'Também funciona. O vídeo é montado com o que existir.' },

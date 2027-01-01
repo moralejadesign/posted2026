@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { deviceOf } from '../server/device'
 import { idFrom, jpegFrom, readBody, sameOrigin } from '../server/http'
 import { stampOf } from '../src/keep/link'
 import { settle } from '../src/keep/photo'
+import { parseTrouble, reasonOf } from '../src/make/trouble'
 import { STORY_ID } from '../src/project'
 import sample from '../src/sample/story.json'
 import { figuresOf, parseFigures, parseStory } from '../src/story/schema'
@@ -68,6 +70,29 @@ describe('figures', () => {
     expect(parseFigures({ ...figures, name: 'Ana', photo: 'x' })).toEqual(figures)
     for (const odd of [null, [], {}, { ...figures, year: 1999 }, { ...figures, impressions: 0 }, { ...figures, weekday: 7 }, { ...figures, gained: -1 }, { ...figures, followers: '9' }, { ...figures, places: Array(9).fill({ name: 'x', share: 0.1 }) }, { ...figures, roles: [{ name: 'x', share: 2 }] }])
       expect(parseFigures(odd)).toBeNull()
+  })
+})
+
+describe('videos that fail', () => {
+  const trouble = { network: 'x', step: 'video', percent: 42, reason: 'EncodingError: lost' }
+
+  it('keeps only what helps to find the cause', () => {
+    expect(parseTrouble({ ...trouble, name: 'Ana', photo: 'x' })).toEqual(trouble)
+    expect(parseTrouble({ ...trouble, reason: `one\ntwo ${'x'.repeat(900)}` })?.reason).toMatch(/^one two x{1,152}$/)
+    expect(reasonOf(new TypeError('no'))).toBe('TypeError: no')
+  })
+
+  it('refuses anything else', () => {
+    for (const odd of [null, {}, { ...trouble, network: 'other' }, { ...trouble, step: 'x' }, { ...trouble, percent: 101 }, { ...trouble, percent: '4' }, { ...trouble, reason: 4 }]) expect(parseTrouble(odd)).toBeNull()
+  })
+
+  it('names the device without the whole browser string', () => {
+    const on = (rest: string) => deviceOf(`Mozilla/5.0 (${rest}`)
+    expect(on('iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1')).toBe('iPhone Safari 27.2')
+    expect(on('iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/159.0 Mobile/15E148 Safari/604.1')).toBe('iPhone Chrome 159')
+    expect(on('iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22H [LinkedInApp]/9.31')).toBe('iPhone LinkedIn app')
+    expect(on('Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0')).toBe('Windows Edge 158')
+    expect(deviceOf(null)).toBe('other other')
   })
 })
 
